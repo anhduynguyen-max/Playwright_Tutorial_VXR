@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giai đoạn 1: Xây móng với TypeScript - Playwright Roadmap</title>
+    <meta name="description"
+        content="Nắm vững TypeScript: Async/Await, Promises, Types, Interfaces, Arrow Functions trước khi học Playwright.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><span>🎭</span> Playwright Roadmap</a>
+        <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('show')">☰</button>
+        <ul class="nav-links">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="phase1.html" class="active">GĐ 1: TypeScript</a></li>
+            <li><a href="phase2.html">GĐ 2: Core</a></li>
+            <li><a href="phase3.html">GĐ 3: POM</a></li>
+            <li><a href="phase4.html">GĐ 4: Nâng cao</a></li>
+            <li><a href="phase5.html">GĐ 5: CI/CD</a></li>
+            <li><button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span
+                        class="icon-sun">🌙</span><span class="icon-moon">☀️</span></button></li>
+        </ul>
+    </nav>
+
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section class="detail-hero">
+        <div class="container">
+            <div class="breadcrumb">
+                <a href="index.html">🏠 Trang chủ</a> <span>/</span> <span>Giai đoạn 1</span>
+            </div>
+            <h1>⚡ Giai đoạn 1: Xây móng với <span class="gradient-text">TypeScript</span></h1>
+            <p class="lead">Đừng vội đụng vào Playwright nếu chưa vững TypeScript. Playwright chạy trên nền Node.js và
+                tận dụng tối đa sức mạnh của lập trình hướng đối tượng. Tuần này là nền tảng cho mọi thứ.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="detail-layout">
+            <aside class="sidebar">
+                <ul class="sidebar-nav">
+                    <li><a href="#why-async" class="active">Tại sao Playwright là Async?</a></li>
+                    <li><a href="#core-components">Thành phần cốt lõi</a></li>
+                    <li><a href="#practice-test">Thực hành Test Case</a></li>
+                    <li><a href="#promise-advanced">Promise nâng cao</a></li>
+                    <li><a href="#loop-trap">Cạm bẫy vòng lặp</a></li>
+                    <li><a href="#error-handling">Xử lý lỗi (Error Handling)</a></li>
+                    <li><a href="#golden-rules">Quy tắc Vàng</a></li>
+                    <li><a href="#types-interfaces">Types & Interfaces</a></li>
+                    <li><a href="#generics">Generics</a></li>
+                    <li><a href="#arrow-functions">Arrow Functions</a></li>
+                    <li><a href="#callbacks">Callbacks</a></li>
+                    <li><a href="#destructuring">Destructuring</a></li>
+                    <li><a href="#modules">Modules & Import/Export</a></li>
+                    <li><a href="#exercise">Bài tập thực hành</a></li>
+                </ul>
+            </aside>
+
+            <main class="content-area">
+                <!-- WHY ASYNC -->
+                <div class="content-block fade-in" id="why-async">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">⚡</span>
+                        Làm Chủ Async/Await & Promises trong Playwright</h2>
+                    <p>Trong Playwright, <strong>bất đồng bộ (asynchronous)</strong> không chỉ là một khái niệm — nó là
+                        <strong>kiến trúc nền tảng</strong>. Bài viết này sẽ đi sâu vào cách vận hành, các cạm bẫy và kỹ
+                        thuật nâng cao sử dụng TypeScript.
+                    </p>
+
+                    <h3>1. Tại sao Playwright lại là Bất đồng bộ?</h3>
+                    <p>Trình duyệt là một <strong>thực thể riêng biệt</strong> với script test của bạn. Khi bạn yêu cầu
+                        Playwright "Click một cái nút", lệnh đó phải đi qua một giao thức (<strong>CDP</strong> hoặc
+                        <strong>Playwright Protocol</strong>).
+                    </p>
+                    <p>Nếu script của bạn là <strong>Đồng bộ (Synchronous)</strong>, CPU sẽ bị <strong>khóa
+                            (blocked)</strong> hoàn toàn cho đến khi trình duyệt phản hồi, dẫn đến hiệu năng cực thấp.
+                    </p>
+
+                    <h3>Cơ chế Bất đồng bộ cho phép:</h3>
+                    <ol>
+                        <li><strong>Gửi lệnh</strong> tới trình duyệt.</li>
+                        <li><strong>Giải phóng luồng chính</strong> để làm việc khác (như đếm giờ timeout).</li>
+                        <li><strong>Nhận thông báo "Xong rồi!"</strong> thông qua Promise.</li>
+                    </ol>
+
+                    <div class="tip-box info">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-content">
+                            <strong>Hiểu đơn giản</strong>
+                            <p>Script test của bạn và trình duyệt là 2 "người" khác nhau, nói chuyện qua bộ đàm
+                                (protocol). Async cho phép bạn giao việc rồi làm tiếp, thay vì đứng chờ đối phương trả
+                                lời.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CORE COMPONENTS -->
+                <div class="content-block fade-in" id="core-components">
+                    <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">🔹</span>
+                        2. Các Thành Phần Cốt Lõi</h2>
+
+                    <h3>Promise: "Lời hứa" trong tương lai</h3>
+                    <p>Trong TypeScript, một hành động Playwright trả về <code>Promise&lt;T&gt;</code>:</p>
+                    <ul>
+                        <li><code>page.click()</code> trả về <code>Promise&lt;void&gt;</code></li>
+                        <li><code>page.textContent()</code> trả về <code>Promise&lt;string | null&gt;</code></li>
+                    </ul>
+                    <p>Promise có 3 trạng thái:</p>
+                    <ul>
+                        <li><strong>Pending</strong> (đang chờ): Promise chưa hoàn thành</li>
+                        <li><strong>Fulfilled</strong> (thành công): Promise trả về kết quả</li>
+                        <li><strong>Rejected</strong> (thất bại): Promise gặp lỗi</li>
+                    </ul>
+
+                    <h3><code>async</code> & <code>await</code>: Cú pháp "Làm mượt" code</h3>
+                    <ul>
+                        <li><strong><code>async</code></strong>: Biến một hàm thành một hàm luôn trả về Promise.</li>
+                        <li><strong><code>await</code></strong>: Tạm dừng hàm <code>async</code> hiện tại cho đến khi
+                            Promise hoàn thành, giúp code <strong>trông như chạy tuần tự</strong> nhưng thực chất vẫn là
+                            bất đồng bộ.</li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>sync-vs-async.ts</span></div>
+                        <pre><span class="comment">// ❌ SAI - Không dùng await</span>
+<span class="keyword">function</span> <span class="function">testSai</span>() {
+  page.<span class="function">goto</span>(<span class="string">'https://example.com'</span>);  <span class="comment">// Chưa kịp mở trang...</span>
+  page.<span class="function">click</span>(<span class="string">'#login'</span>);                 <span class="comment">// ...đã click rồi! → LỖI</span>
+}
+
+<span class="comment">// ✅ ĐÚNG - Sử dụng async/await</span>
+<span class="keyword">async function</span> <span class="function">testDung</span>() {
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'https://example.com'</span>);  <span class="comment">// Chờ trang load xong</span>
+  <span class="keyword">await</span> page.<span class="function">click</span>(<span class="string">'#login'</span>);                 <span class="comment">// Rồi mới click → OK!</span>
+}</pre>
+                    </div>
+                </div>
+
+                <!-- PRACTICE TEST CASE -->
+                <div class="content-block fade-in" id="practice-test">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">🛠️</span>
+                        3. Thực hành Playwright với TypeScript</h2>
+                    <p>Mọi thứ từ khởi tạo, tương tác đến kiểm tra (assertion) đều phải được <code>await</code>.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>login-test.spec.ts</span></div>
+                        <pre><span class="keyword">import</span> { test, expect, <span class="type">Page</span> } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+
+<span class="function">test</span>(<span class="string">'Quy trình login chuẩn chỉnh'</span>, <span class="keyword">async</span> ({ page }: { page: <span class="type">Page</span> }) => {
+  <span class="comment">// 1. Điều hướng: Đợi cho đến khi trạng thái load hoàn tất</span>
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'https://example.com/login'</span>);
+
+  <span class="comment">// 2. Tương tác: Playwright tự động đợi element sẵn sàng (Auto-waiting)</span>
+  <span class="comment">// nhưng bạn vẫn phải await để biết khi nào hành động thực sự xong.</span>
+  <span class="keyword">await</span> page.<span class="function">fill</span>(<span class="string">'input[name="username"]'</span>, <span class="string">'admin_user'</span>);
+  <span class="keyword">await</span> page.<span class="function">fill</span>(<span class="string">'input[name="password"]'</span>, <span class="string">'SecurePass123'</span>);
+  
+  <span class="comment">// 3. Click và đợi hành động kết thúc</span>
+  <span class="keyword">await</span> page.<span class="function">click</span>(<span class="string">'#login-button'</span>);
+
+  <span class="comment">// 4. Kiểm chứng (Assertions): expect(locator).to...</span>
+  <span class="comment">// cũng là bất đồng bộ vì nó phải liên tục "poll" element.</span>
+  <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'.welcome-message'</span>)).<span class="function">toBeVisible</span>({ <span class="type">timeout</span>: <span class="number">10000</span> });
+});</pre>
+                    </div>
+
+                    <div class="tip-box important">
+                        <span class="tip-icon">🚨</span>
+                        <div class="tip-content">
+                            <strong>Lưu ý quan trọng</strong>
+                            <p>Trong Playwright, <code>expect(locator).toBeVisible()</code> cũng là <strong>bất đồng
+                                    bộ</strong> vì nó phải liên tục "poll" (kiểm tra lại) element. Quên
+                                <code>await</code> trước assertion là lỗi kinh điển!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROMISE ADVANCED -->
+                <div class="content-block fade-in" id="promise-advanced">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">🚀</span>
+                        4. Kỹ thuật Quản lý Promises Nâng cao</h2>
+
+                    <h3>Promise.all() — Chạy song song</h3>
+                    <p>Đây là cách tốt nhất để <strong>tối ưu thời gian test</strong>. Thay vì đợi A xong mới làm B, ta
+                        cho chúng chạy cùng lúc.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>promise-all.ts</span></div>
+                        <pre><span class="comment">// ❌ KÉM HIỆU QUẢ: Tổng thời gian = Time(A) + Time(B)</span>
+<span class="keyword">await</span> page.<span class="function">waitForResponse</span>(<span class="string">'**/api/v1/data'</span>);
+<span class="keyword">await</span> page.<span class="function">click</span>(<span class="string">'#refresh-button'</span>);
+
+<span class="comment">// ✅ TỐI ƯU: Chạy song song, tổng thời gian = Max(Time A, Time B)</span>
+<span class="comment">// Thường dùng khi click một nút làm kích hoạt một API call.</span>
+<span class="keyword">await</span> <span class="type">Promise</span>.<span class="function">all</span>([
+  page.<span class="function">waitForResponse</span>(
+    resp => resp.<span class="function">url</span>().<span class="function">includes</span>(<span class="string">'/api/v1/data'</span>) && resp.<span class="function">status</span>() === <span class="number">200</span>
+  ),
+  page.<span class="function">click</span>(<span class="string">'#refresh-button'</span>)
+]);</pre>
+                    </div>
+
+                    <h3>Promise.race() — Xử lý Race Condition</h3>
+                    <p>Sử dụng khi bạn muốn <strong>hành động nào về đích trước thì lấy kết quả đó</strong>. Thường dùng
+                        để xử lý popup ngẫu nhiên hoặc timeout tự chế.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>promise-race.ts</span></div>
+                        <pre><span class="keyword">async function</span> <span class="function">watchForPopups</span>(page: <span class="type">Page</span>) {
+  <span class="keyword">const</span> result = <span class="keyword">await</span> <span class="type">Promise</span>.<span class="function">race</span>([
+    page.<span class="function">waitForSelector</span>(<span class="string">'.success-modal'</span>),
+    page.<span class="function">waitForSelector</span>(<span class="string">'.error-banner'</span>),
+    page.<span class="function">waitForTimeout</span>(<span class="number">5000</span>).<span class="function">then</span>(() => <span class="string">'timeout'</span>)
+  ]);
+  
+  <span class="keyword">if</span> (result === <span class="string">'timeout'</span>) {
+    console.<span class="function">log</span>(<span class="string">'Không có popup nào xuất hiện'</span>);
+  }
+}</pre>
+                    </div>
+
+                    <h3>Promise.allSettled() — Không bỏ sót lỗi</h3>
+                    <p>Giống <code>Promise.all()</code> nhưng <strong>không dừng khi có lỗi</strong>. Trả về tất cả kết
+                        quả (cả thành công lẫn thất bại). Hữu ích khi bạn muốn chạy nhiều kiểm tra độc lập.</p>
+                </div>
+
+                <!-- LOOP TRAP -->
+                <div class="content-block fade-in" id="loop-trap">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">🪤</span>
+                        5. Cạm bẫy Vòng lặp (The Loop Trap)</h2>
+                    <p>Trong TypeScript, <code>Array.forEach</code> <strong>không hoạt động với
+                            <code>await</code></strong>. Nó sẽ bắn tất cả các lệnh đi cùng lúc mà không đợi lệnh trước
+                        xong.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>loop-trap.ts</span></div>
+                        <pre><span class="keyword">const</span> items = [<span class="string">'Laptop'</span>, <span class="string">'Mouse'</span>, <span class="string">'Keyboard'</span>];
+
+<span class="comment">// ❌ SAI: Trình duyệt sẽ loạn vì click 3 cái cùng một thời điểm</span>
+items.<span class="function">forEach</span>(<span class="keyword">async</span> (item) => {
+  <span class="keyword">await</span> page.<span class="function">fill</span>(<span class="string">'#search'</span>, item);
+  <span class="keyword">await</span> page.keyboard.<span class="function">press</span>(<span class="string">'Enter'</span>);
+});
+
+<span class="comment">// ✅ ĐÚNG: Chạy tuần tự — Tìm xong Laptop mới tìm sang Mouse</span>
+<span class="keyword">for</span> (<span class="keyword">const</span> item <span class="keyword">of</span> items) {
+  <span class="keyword">await</span> page.<span class="function">fill</span>(<span class="string">'#search'</span>, item);
+  <span class="keyword">await</span> page.keyboard.<span class="function">press</span>(<span class="string">'Enter'</span>);
+  <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'.result-item'</span>)).<span class="function">toContainText</span>(item);
+}</pre>
+                    </div>
+
+                    <div class="tip-box warning">
+                        <span class="tip-icon">⚠️</span>
+                        <div class="tip-content">
+                            <strong>Quy tắc nhớ</strong>
+                            <p>Khi cần <code>await</code> trong vòng lặp, <strong>luôn dùng
+                                    <code>for...of</code></strong> thay vì <code>.forEach()</code>, <code>.map()</code>,
+                                hay <code>.filter()</code> với async callback. Nếu cần chạy song song, gói trong
+                                <code>Promise.all()</code> với <code>.map()</code>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ERROR HANDLING -->
+                <div class="content-block fade-in" id="error-handling">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">🛡️</span>
+                        6. Xử lý lỗi (Error Handling) trong TypeScript</h2>
+                    <p>Sử dụng <code>try...catch</code> để bắt các lỗi Timeout hoặc Element không tìm thấy mà không làm
+                        sập toàn bộ script.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>error-handling.ts</span></div>
+                        <pre><span class="keyword">import</span> { errors } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+
+<span class="keyword">async function</span> <span class="function">performSafeAction</span>(page: <span class="type">Page</span>) {
+  <span class="keyword">try</span> {
+    <span class="keyword">await</span> page.<span class="function">click</span>(<span class="string">'.optional-button'</span>, { <span class="type">timeout</span>: <span class="number">2000</span> });
+  } <span class="keyword">catch</span> (error) {
+    <span class="keyword">if</span> (error <span class="keyword">instanceof</span> errors.<span class="type">TimeoutError</span>) {
+      console.<span class="function">warn</span>(<span class="string">'Nút optional không xuất hiện, bỏ qua...'</span>);
+    } <span class="keyword">else</span> {
+      <span class="keyword">throw</span> error; <span class="comment">// Nếu là lỗi khác thì phải báo lỗi thật</span>
+    }
+  }
+}</pre>
+                    </div>
+
+                    <div class="tip-box info">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-content">
+                            <strong>Phân loại lỗi</strong>
+                            <p>Playwright cung cấp <code>errors.TimeoutError</code> để bạn phân biệt giữa lỗi timeout
+                                (element chưa xuất hiện) và lỗi khác (selector sai, network error). Luôn
+                                <code>throw</code> lại các lỗi không mong đợi!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GOLDEN RULES -->
+                <div class="content-block fade-in" id="golden-rules">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🏆</span>
+                        7. Quy tắc "Vàng" để tránh Flaky Test</h2>
+
+                    <h3>✅ Mọi thứ có dấu <code>.</code> của Playwright đều có khả năng cần <code>await</code></h3>
+                    <p>Trừ khi đó là hàm khởi tạo locator (như <code>page.locator()</code>,
+                        <code>page.getByRole()</code> — chúng chỉ tạo reference, không tương tác trình duyệt).
+                    </p>
+
+                    <h3>❌ Không bao giờ dùng <code>page.waitForTimeout(n)</code></h3>
+                    <p>Đây là dấu hiệu của việc chưa hiểu về Promises. Hãy dùng <code>page.waitForSelector()</code> hoặc
+                        các assertions của <code>expect</code>.</p>
+
+                    <h3>🔧 Sử dụng ESLint</h3>
+                    <p>Cài đặt <code>eslint-plugin-playwright</code> để tự động cảnh báo nếu bạn quên
+                        <code>await</code>.
+                    </p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>assertion-mistake.ts</span></div>
+                        <pre><span class="comment">// 🚨 Lỗi kinh điển trong Assertion</span>
+<span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'.status'</span>)).<span class="function">toBeVisible</span>();
+<span class="comment">// Code trên sẽ luôn PASS vì nó trả về 1 Promise Object</span>
+<span class="comment">// (luôn đúng trong JS), nhưng nó chưa hề kiểm tra trình duyệt!</span>
+
+<span class="comment">// ✅ Sửa lại:</span>
+<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'.status'</span>)).<span class="function">toBeVisible</span>();</pre>
+                    </div>
+
+                    <div class="tip-box important">
+                        <span class="tip-icon">🎯</span>
+                        <div class="tip-content">
+                            <strong>Tổng kết</strong>
+                            <p>Hàm <code>async</code> + lệnh <code>await</code> + <code>Promise.all</code> là bộ ba giúp
+                                code Playwright của bạn <strong>nhanh, sạch và chuyên nghiệp</strong> như một Senior.
+                                Nắm vững phần này trước khi đi tiếp!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TYPES & INTERFACES -->
+                <div class="content-block fade-in" id="types-interfaces">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">📐</span>
+                        Types & Interfaces</h2>
+                    <p>TypeScript giúp code của bạn có <strong>"gợi ý" (IntelliSense)</strong>, giảm thiểu lỗi typo khi
+                        gọi hàm. Đây là sức mạnh cốt lõi của TypeScript so với JavaScript thuần.</p>
+
+                    <h3>Type - Định nghĩa kiểu dữ liệu</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>types.ts</span></div>
+                        <pre><span class="comment">// Kiểu cơ bản</span>
+<span class="keyword">let</span> username: <span class="type">string</span> = <span class="string">"admin"</span>;
+<span class="keyword">let</span> age: <span class="type">number</span> = <span class="number">25</span>;
+<span class="keyword">let</span> isActive: <span class="type">boolean</span> = <span class="keyword">true</span>;
+
+<span class="comment">// Type Alias - Tạo kiểu tùy chỉnh</span>
+<span class="keyword">type</span> <span class="type">UserRole</span> = <span class="string">'admin'</span> | <span class="string">'editor'</span> | <span class="string">'viewer'</span>; <span class="comment">// Union Type</span>
+
+<span class="keyword">type</span> <span class="type">LoginCredentials</span> = {
+  email: <span class="type">string</span>;
+  password: <span class="type">string</span>;
+  rememberMe?: <span class="type">boolean</span>; <span class="comment">// Optional property (dấu ?)</span>
+};
+
+<span class="comment">// Sử dụng trong Playwright</span>
+<span class="keyword">async function</span> <span class="function">login</span>(page: <span class="type">Page</span>, creds: <span class="type">LoginCredentials</span>) {
+  <span class="keyword">await</span> page.<span class="function">fill</span>(<span class="string">'#email'</span>, creds.email);
+  <span class="keyword">await</span> page.<span class="function">fill</span>(<span class="string">'#password'</span>, creds.password);
+  <span class="keyword">await</span> page.<span class="function">click</span>(<span class="string">'button[type="submit"]'</span>);
+}</pre>
+                    </div>
+
+                    <h3>Interface - Hợp đồng cho đối tượng</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>interfaces.ts</span></div>
+                        <pre><span class="comment">// Interface cho Page Object</span>
+<span class="keyword">interface</span> <span class="type">PageObject</span> {
+  <span class="keyword">readonly</span> url: <span class="type">string</span>;
+  <span class="function">navigate</span>(): <span class="type">Promise</span>&lt;<span class="type">void</span>&gt;;
+  <span class="function">isLoaded</span>(): <span class="type">Promise</span>&lt;<span class="type">boolean</span>&gt;;
+}
+
+<span class="comment">// Interface có thể kế thừa (extends) </span>
+<span class="keyword">interface</span> <span class="type">LoginPage</span> <span class="keyword">extends</span> <span class="type">PageObject</span> {
+  <span class="function">login</span>(email: <span class="type">string</span>, password: <span class="type">string</span>): <span class="type">Promise</span>&lt;<span class="type">void</span>&gt;;
+  <span class="function">getErrorMessage</span>(): <span class="type">Promise</span>&lt;<span class="type">string</span>&gt;;
+}
+
+<span class="comment">// Implement interface</span>
+<span class="keyword">class</span> <span class="type">LoginPageImpl</span> <span class="keyword">implements</span> <span class="type">LoginPage</span> {
+  <span class="keyword">readonly</span> url = <span class="string">'/login'</span>;
+  
+  <span class="keyword">constructor</span>(<span class="keyword">private</span> page: <span class="type">Page</span>) {}
+
+  <span class="keyword">async</span> <span class="function">navigate</span>() {
+    <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">goto</span>(<span class="keyword">this</span>.url);
+  }
+
+  <span class="keyword">async</span> <span class="function">isLoaded</span>() {
+    <span class="keyword">return</span> <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">locator</span>(<span class="string">'#login-form'</span>).<span class="function">isVisible</span>();
+  }
+
+  <span class="keyword">async</span> <span class="function">login</span>(email: <span class="type">string</span>, password: <span class="type">string</span>) {
+    <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">fill</span>(<span class="string">'#email'</span>, email);
+    <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">fill</span>(<span class="string">'#password'</span>, password);
+    <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">click</span>(<span class="string">'#submit'</span>);
+  }
+
+  <span class="keyword">async</span> <span class="function">getErrorMessage</span>() {
+    <span class="keyword">return</span> <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">locator</span>(<span class="string">'.error'</span>).<span class="function">textContent</span>() ?? <span class="string">''</span>;
+  }
+}</pre>
+                    </div>
+
+                    <div class="tip-box info">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-content">
+                            <strong>Type vs Interface - Khi nào dùng gì?</strong>
+                            <p><strong>Interface</strong> khi bạn cần kế thừa (<code>extends</code>) hoặc định nghĩa
+                                "hợp đồng" cho class. <strong>Type</strong> khi cần Union types, Intersection types,
+                                hoặc kiểu phức tạp hơn. Trong Playwright, Interface thường dùng cho Page Object, Type
+                                dùng cho test data.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GENERICS -->
+                <div class="content-block fade-in" id="generics">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">🧬</span>
+                        Generics - Kiểu dữ liệu linh hoạt</h2>
+                    <p>Generics cho phép bạn tạo các hàm/class hoạt động với <strong>nhiều kiểu dữ liệu khác
+                            nhau</strong> mà vẫn giữ được type safety. Rất hữu ích khi xây dựng helper functions cho
+                        test framework.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>generics.ts</span></div>
+                        <pre><span class="comment">// Generic function cho API response</span>
+<span class="keyword">async function</span> <span class="function">apiGet</span>&lt;<span class="type">T</span>&gt;(url: <span class="type">string</span>): <span class="type">Promise</span>&lt;<span class="type">T</span>&gt; {
+  <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(url);
+  <span class="keyword">return</span> response.<span class="function">json</span>() <span class="keyword">as</span> <span class="type">Promise</span>&lt;<span class="type">T</span>&gt;;
+}
+
+<span class="comment">// Sử dụng - TypeScript biết chính xác kiểu trả về</span>
+<span class="keyword">interface</span> <span class="type">User</span> { id: <span class="type">number</span>; name: <span class="type">string</span>; }
+<span class="keyword">const</span> user = <span class="keyword">await</span> <span class="function">apiGet</span>&lt;<span class="type">User</span>&gt;(<span class="string">'/api/users/1'</span>);
+console.<span class="function">log</span>(user.name); <span class="comment">// ✅ IntelliSense biết .name là string</span></pre>
+                    </div>
+                </div>
+
+                <!-- ARROW FUNCTIONS -->
+                <div class="content-block fade-in" id="arrow-functions">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">➡️</span>
+                        Arrow Functions</h2>
+                    <p>Arrow Functions không chỉ là "viết cho ngắn", mà chúng là <strong>cấu trúc xương sống</strong> để
+                        định nghĩa các phạm vi kiểm thử (test scope) trong Playwright.</p>
+
+                    <h3>Cú pháp cơ bản</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>arrow-functions.ts</span></div>
+                        <pre><span class="comment">// Function truyền thống</span>
+<span class="keyword">function</span> <span class="function">add</span>(a: <span class="type">number</span>, b: <span class="type">number</span>): <span class="type">number</span> {
+  <span class="keyword">return</span> a + b;
+}
+
+<span class="comment">// Arrow function - cú pháp ngắn gọn</span>
+<span class="keyword">const</span> <span class="function">add</span> = (a: <span class="type">number</span>, b: <span class="type">number</span>): <span class="type">number</span> => a + b;
+
+<span class="comment">// Arrow function trong Playwright test</span>
+<span class="function">test</span>(<span class="string">'người dùng có thể đăng nhập'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'https://example.com/login'</span>);
+  <span class="comment">// async arrow function nhận destructured fixtures</span>
+});</pre>
+                    </div>
+
+                    <h3>Tại sao Arrow Function quan trọng trong Playwright?</h3>
+                    <ul>
+                        <li><strong>Không tạo <code>this</code> riêng</strong>: Tránh nhầm lẫn ngữ cảnh khi dùng trong
+                            class</li>
+                        <li><strong>Tính đóng gói</strong>: Mỗi arrow function tạo phạm vi thực thi riêng cho test case
+                        </li>
+                        <li><strong>Destructuring fixtures</strong>: Dễ dàng nhận <code>{ page }</code>,
+                            <code>{ request }</code> từ Playwright
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- CALLBACKS -->
+                <div class="content-block fade-in" id="callbacks">
+                    <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">🔄</span>
+                        Callbacks trong Playwright</h2>
+                    <p>Callbacks là <strong>hàm được truyền vào hàm khác như đối số</strong>. Trong Playwright, chúng
+                        được dùng khắp nơi.</p>
+
+                    <h3>Trong Hooks & Test Suite</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>callbacks-hooks.ts</span></div>
+                        <pre><span class="function">test.describe</span>(<span class="string">'Chức năng Thanh toán'</span>, () => {
+  <span class="comment">// beforeEach: callback chạy trước mỗi test</span>
+  <span class="function">test.beforeEach</span>(<span class="keyword">async</span> ({ page }) => {
+    <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'/checkout'</span>);
+  });
+
+  <span class="comment">// afterEach: callback chạy sau mỗi test</span>
+  <span class="function">test.afterEach</span>(<span class="keyword">async</span> ({ page }, testInfo) => {
+    <span class="keyword">if</span> (testInfo.status !== <span class="string">'passed'</span>) {
+      <span class="keyword">await</span> page.<span class="function">screenshot</span>({
+        <span class="type">path</span>: <span class="string">`screenshots/${testInfo.title}.png`</span>
+      });
+    }
+  });
+
+  <span class="function">test</span>(<span class="string">'Thanh toán bằng thẻ tín dụng'</span>, <span class="keyword">async</span> ({ page }) => {
+    <span class="comment">// Test logic...</span>
+  });
+});</pre>
+                    </div>
+
+                    <h3>Trong waitForResponse & Array Methods</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>callbacks-advanced.ts</span></div>
+                        <pre><span class="comment">// Callback trong waitForResponse</span>
+<span class="keyword">const</span> response = <span class="keyword">await</span> page.<span class="function">waitForResponse</span>(
+  (resp) => resp.<span class="function">url</span>().<span class="function">includes</span>(<span class="string">'/api/products'</span>) && resp.<span class="function">status</span>() === <span class="number">200</span>
+);
+
+<span class="comment">// Callback trong Array methods</span>
+<span class="keyword">const</span> items = <span class="keyword">await</span> page.<span class="function">locator</span>(<span class="string">'.product-item'</span>).<span class="function">all</span>();
+<span class="keyword">const</span> names = <span class="keyword">await</span> <span class="type">Promise</span>.<span class="function">all</span>(
+  items.<span class="function">map</span>(<span class="keyword">async</span> (item) => <span class="keyword">await</span> item.<span class="function">textContent</span>())
+);
+
+<span class="comment">// Filter sản phẩm có giá > 100</span>
+<span class="keyword">const</span> expensive = products.<span class="function">filter</span>((p) => p.price > <span class="number">100</span>);</pre>
+                    </div>
+                </div>
+
+                <!-- DESTRUCTURING -->
+                <div class="content-block fade-in" id="destructuring">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">📦</span>
+                        Destructuring</h2>
+                    <p>Destructuring cho phép bạn "bóc tách" giá trị từ object hoặc array. Trong Playwright, nó được
+                        dùng để nhận <strong>fixtures</strong> trong test.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>destructuring.ts</span></div>
+                        <pre><span class="comment">// Object Destructuring</span>
+<span class="keyword">const</span> user = { name: <span class="string">'John'</span>, age: <span class="number">30</span>, role: <span class="string">'admin'</span> };
+<span class="keyword">const</span> { name, role } = user; <span class="comment">// name = 'John', role = 'admin'</span>
+
+<span class="comment">// Trong Playwright - Destructure fixtures</span>
+<span class="function">test</span>(<span class="string">'multi fixture test'</span>, <span class="keyword">async</span> ({ page, request, context }) => {
+  <span class="comment">// page, request, context đều là fixtures được destructure</span>
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'/'</span>);
+  <span class="keyword">const</span> apiResp = <span class="keyword">await</span> request.<span class="function">get</span>(<span class="string">'/api/health'</span>);
+});
+
+<span class="comment">// Default values</span>
+<span class="keyword">const</span> { timeout = <span class="number">30000</span>, retries = <span class="number">3</span> } = config;</pre>
+                    </div>
+                </div>
+
+                <!-- MODULES -->
+                <div class="content-block fade-in" id="modules">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">📁</span>
+                        Modules & Import/Export</h2>
+                    <p>Modules giúp bạn <strong>chia code thành các file nhỏ, tái sử dụng</strong>. Đây là kiến thức bắt
+                        buộc để tổ chức dự án Playwright.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>helpers/login.ts</span></div>
+                        <pre><span class="comment">// Named export</span>
+<span class="keyword">export async function</span> <span class="function">loginAsAdmin</span>(page: <span class="type">Page</span>) {
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'/login'</span>);
+  <span class="keyword">await</span> page.<span class="function">fill</span>(<span class="string">'#email'</span>, <span class="string">'admin@test.com'</span>);
+  <span class="keyword">await</span> page.<span class="function">fill</span>(<span class="string">'#password'</span>, <span class="string">'secret'</span>);
+  <span class="keyword">await</span> page.<span class="function">click</span>(<span class="string">'#submit'</span>);
+}
+
+<span class="comment">// Default export</span>
+<span class="keyword">export default class</span> <span class="type">LoginHelper</span> { <span class="comment">/* ... */</span> }</pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tests/login.spec.ts</span></div>
+                        <pre><span class="comment">// Import named export</span>
+<span class="keyword">import</span> { <span class="function">loginAsAdmin</span> } <span class="keyword">from</span> <span class="string">'../helpers/login'</span>;
+
+<span class="comment">// Import default export</span>
+<span class="keyword">import</span> <span class="type">LoginHelper</span> <span class="keyword">from</span> <span class="string">'../helpers/login'</span>;
+
+<span class="function">test</span>(<span class="string">'admin dashboard'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="keyword">await</span> <span class="function">loginAsAdmin</span>(page);
+  <span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveURL</span>(<span class="string">'/dashboard'</span>);
+});</pre>
+                    </div>
+                </div>
+
+                <!-- EXERCISE -->
+                <div class="content-block fade-in" id="exercise">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">✍️</span> Bài
+                        tập thực hành</h2>
+                    <p>Hãy hoàn thành các bài tập sau để củng cố kiến thức TypeScript trước khi chuyển sang Playwright:
+                    </p>
+                    <ol>
+                        <li><strong>Bài 1</strong>: Tạo một interface <code>Product</code> với các thuộc tính
+                            <code>id</code>, <code>name</code>, <code>price</code>, <code>inStock</code>. Viết hàm async
+                            lấy danh sách sản phẩm từ API và filter ra sản phẩm còn hàng có giá dưới 100.
+                        </li>
+                        <li><strong>Bài 2</strong>: Sử dụng <code>Promise.all()</code> để gọi 3 API endpoint cùng lúc và
+                            gộp kết quả.</li>
+                        <li><strong>Bài 3</strong>: Tạo một generic function <code>retry&lt;T&gt;</code> nhận vào một
+                            async function và số lần retry, tự động thử lại khi gặp lỗi.</li>
+                        <li><strong>Bài 4</strong>: Viết một module <code>utils.ts</code> export các hàm tiện ích,
+                            import và sử dụng trong file khác.</li>
+                    </ol>
+
+                    <div class="tip-box info">
+                        <span class="tip-icon">📚</span>
+                        <div class="tip-content">
+                            <strong>Tài liệu tham khảo</strong>
+                            <p><a href="https://www.youtube.com/watch?v=li7FzDHYZpc"
+                                    style="color:var(--accent-3)">Video: Async/Await & Promises</a> &bull; <a
+                                    href="https://www.youtube.com/watch?v=BTBftM7D9v8"
+                                    style="color:var(--accent-3)">Video: Types & Interfaces</a></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NEXT PHASE -->
+                <div style="text-align:center; padding: 2rem 0;">
+                    <a href="phase2.html" class="btn btn-primary">Tiếp theo: Giai đoạn 2 - Playwright Core →</a>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🎭 Playwright Learning Roadmap &mdash; Giai đoạn 1: TypeScript Foundation</p>
+    </footer>
+
+    <script>
+        // Theme toggle
+        (function () {
+            const saved = localStorage.getItem('pw-theme');
+            if (saved === 'dark') document.body.classList.add('dark-theme');
+        })();
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('pw-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        });
+
+        // Progress bar
+        window.addEventListener('scroll', () => {
+            const winScroll = document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById('progressBar').style.width = (winScroll / height * 100) + '%';
+        });
+
+        // Sidebar active state
+        const sections = document.querySelectorAll('.content-block[id]');
+        const navLinks = document.querySelectorAll('.sidebar-nav a');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                if (window.scrollY >= section.offsetTop - 120) current = section.id;
+            });
+            navLinks.forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+            });
+        });
+
+        // Fade in
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    </script>
+</body>
+
+</html>

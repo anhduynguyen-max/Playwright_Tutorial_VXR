@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giai đoạn 2: Playwright Core - Hello World đúng cách</title>
+    <meta name="description"
+        content="Học Playwright Core: Locators thông minh, Auto-waiting, Assertions, Trace Viewer và Debugging.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><span>🎭</span> Playwright Roadmap</a>
+        <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('show')">☰</button>
+        <ul class="nav-links">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="phase1.html">GĐ 1: TypeScript</a></li>
+            <li><a href="phase2.html" class="active">GĐ 2: Core</a></li>
+            <li><a href="phase3.html">GĐ 3: POM</a></li>
+            <li><a href="phase4.html">GĐ 4: Nâng cao</a></li>
+            <li><a href="phase5.html">GĐ 5: CI/CD</a></li>
+            <li><button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span
+                        class="icon-sun">🌙</span><span class="icon-moon">☀️</span></button></li>
+        </ul>
+    </nav>
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section class="detail-hero">
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">🏠 Trang chủ</a> <span>/</span> <span>Giai đoạn 2</span></div>
+            <h1>🎯 Giai đoạn 2: Playwright Core — <span class="gradient-text">"Hello World" đúng cách</span></h1>
+            <p class="lead">Học cách tương tác với trình duyệt một cách ổn định nhất. Locators thông minh giúp test case
+                ít bị "flaky" khi UI thay đổi nhẹ.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="detail-layout">
+            <aside class="sidebar">
+                <ul class="sidebar-nav">
+                    <li><a href="#setup">Cài đặt Playwright</a></li>
+                    <li><a href="#first-test">Test đầu tiên</a></li>
+                    <li><a href="#locators">Locators thông minh</a></li>
+                    <li><a href="#locator-priority">Ưu tiên Locator</a></li>
+                    <li><a href="#auto-waiting">Auto-waiting</a></li>
+                    <li><a href="#assertions">Assertions</a></li>
+                    <li><a href="#trace-viewer">Trace Viewer</a></li>
+                    <li><a href="#debugging">Debugging Tips</a></li>
+                    <li><a href="#config">playwright.config.ts</a></li>
+                </ul>
+            </aside>
+
+            <main class="content-area">
+                <!-- SETUP -->
+                <div class="content-block fade-in" id="setup">
+                    <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">📦</span> Cài
+                        đặt Playwright</h2>
+                    <div class="code-block">
+                        <div class="code-header"><span>Terminal</span><span>setup</span></div>
+                        <pre><span class="comment"># Khởi tạo project mới</span>
+npm init playwright@latest
+
+<span class="comment"># Hoặc thêm vào project có sẵn</span>
+npm install -D @playwright/test
+npx playwright install
+
+<span class="comment"># Cấu trúc thư mục sau khi cài đặt</span>
+my-project/
+├── tests/               <span class="comment"># Thư mục chứa test files</span>
+│   └── example.spec.ts
+├── playwright.config.ts <span class="comment"># File config chính</span>
+├── package.json
+└── node_modules/</pre>
+                    </div>
+                </div>
+
+                <!-- FIRST TEST -->
+                <div class="content-block fade-in" id="first-test">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🚀</span> Test
+                        đầu tiên</h2>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tests/login.spec.ts</span></div>
+                        <pre><span class="keyword">import</span> { test, expect } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+
+<span class="function">test</span>(<span class="string">'người dùng có thể đăng nhập thành công'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="comment">// 1. Navigate đến trang login</span>
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'https://example.com/login'</span>);
+
+  <span class="comment">// 2. Điền thông tin</span>
+  <span class="keyword">await</span> page.<span class="function">getByLabel</span>(<span class="string">'Email'</span>).<span class="function">fill</span>(<span class="string">'user@test.com'</span>);
+  <span class="keyword">await</span> page.<span class="function">getByLabel</span>(<span class="string">'Password'</span>).<span class="function">fill</span>(<span class="string">'secret123'</span>);
+
+  <span class="comment">// 3. Click nút đăng nhập</span>
+  <span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Đăng nhập'</span> }).<span class="function">click</span>();
+
+  <span class="comment">// 4. Verify kết quả</span>
+  <span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveURL</span>(<span class="string">'/dashboard'</span>);
+  <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'Chào mừng'</span>)).<span class="function">toBeVisible</span>();
+});</pre>
+                    </div>
+                    <div class="code-block">
+                        <div class="code-header"><span>Terminal</span><span>chạy test</span></div>
+                        <pre><span class="comment"># Chạy tất cả test</span>
+npx playwright test
+
+<span class="comment"># Chạy test cụ thể</span>
+npx playwright test login.spec.ts
+
+<span class="comment"># Chạy với UI mode (rất hữu ích cho debugging)</span>
+npx playwright test --ui
+
+<span class="comment"># Chạy với headed mode (thấy trình duyệt mở)</span>
+npx playwright test --headed</pre>
+                    </div>
+                </div>
+
+                <!-- LOCATORS -->
+                <div class="content-block fade-in" id="locators">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">🔍</span>
+                        Locators — Dụng cụ tìm kiếm</h2>
+                    <p>Locator là cách Playwright <strong>tìm và tương tác với element</strong> trên trang. Chọn đúng
+                        loại locator quyết định test có ổn định hay không.</p>
+
+                    <h3>✅ Locators được khuyến nghị (User-facing)</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>recommended-locators.ts</span></div>
+                        <pre><span class="comment">// 🥇 getByRole - ƯU TIÊN SỐ 1 (dựa trên accessibility role)</span>
+page.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Submit'</span> });
+page.<span class="function">getByRole</span>(<span class="string">'heading'</span>, { <span class="type">name</span>: <span class="string">'Dashboard'</span> });
+page.<span class="function">getByRole</span>(<span class="string">'link'</span>, { <span class="type">name</span>: <span class="string">'About Us'</span> });
+page.<span class="function">getByRole</span>(<span class="string">'textbox'</span>, { <span class="type">name</span>: <span class="string">'Email'</span> });
+page.<span class="function">getByRole</span>(<span class="string">'checkbox'</span>, { <span class="type">name</span>: <span class="string">'Remember me'</span> });
+
+<span class="comment">// 🥈 getByLabel - Cho form inputs có label</span>
+page.<span class="function">getByLabel</span>(<span class="string">'Email address'</span>);
+page.<span class="function">getByLabel</span>(<span class="string">'Password'</span>);
+
+<span class="comment">// 🥉 getByText - Tìm theo nội dung text</span>
+page.<span class="function">getByText</span>(<span class="string">'Welcome back!'</span>);
+page.<span class="function">getByText</span>(<span class="string">'Welcome'</span>, { <span class="type">exact</span>: <span class="keyword">false</span> }); <span class="comment">// Tìm chứa text</span>
+
+<span class="comment">// getByPlaceholder - Cho input có placeholder</span>
+page.<span class="function">getByPlaceholder</span>(<span class="string">'Nhập email...'</span>);
+
+<span class="comment">// getByAltText - Cho images</span>
+page.<span class="function">getByAltText</span>(<span class="string">'Company Logo'</span>);
+
+<span class="comment">// getByTitle - Cho elements có title attribute</span>
+page.<span class="function">getByTitle</span>(<span class="string">'Close dialog'</span>);
+
+<span class="comment">// getByTestId - Cho data-testid attribute</span>
+page.<span class="function">getByTestId</span>(<span class="string">'submit-button'</span>);
+<span class="comment">// HTML: &lt;button data-testid="submit-button"&gt;Submit&lt;/button&gt;</span></pre>
+                    </div>
+
+                    <h3>❌ Locators nên TRÁNH</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>avoid-these.ts</span></div>
+                        <pre><span class="comment">// ❌ XPath phức tạp - Dễ vỡ khi DOM thay đổi</span>
+page.<span class="function">locator</span>(<span class="string">'//div[@class="container"]/form/div[2]/input'</span>);
+
+<span class="comment">// ❌ CSS Selector dựa trên structure - Fragile!</span>
+page.<span class="function">locator</span>(<span class="string">'div.main > div:nth-child(3) > button'</span>);
+
+<span class="comment">// ❌ Dynamic class names (CSS Modules, Tailwind)</span>
+page.<span class="function">locator</span>(<span class="string">'.btn-primary-x7f2a'</span>); <span class="comment">// Hash changes!</span></pre>
+                    </div>
+
+                    <div class="tip-box warning">
+                        <span class="tip-icon">⚠️</span>
+                        <div class="tip-content">
+                            <strong>Nguyên tắc vàng</strong>
+                            <p>Luôn ưu tiên locator dựa trên <strong>how users see the page</strong> (role, text,
+                                label). Test của bạn nên đọc như một câu chuyện của user, không phải như đang đọc DOM
+                                source code.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LOCATOR PRIORITY TABLE -->
+                <div class="content-block fade-in" id="locator-priority">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">📊</span>
+                        Bảng ưu tiên Locator</h2>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Thứ tự</th>
+                                <th>Locator</th>
+                                <th>Khi nào dùng</th>
+                                <th>Độ ổn định</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td><strong>getByRole</strong></td>
+                                <td>Buttons, links, headings, inputs</td>
+                                <td>⭐⭐⭐⭐⭐</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td><strong>getByLabel</strong></td>
+                                <td>Form inputs có label</td>
+                                <td>⭐⭐⭐⭐⭐</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td><strong>getByText</strong></td>
+                                <td>Text nội dung tĩnh</td>
+                                <td>⭐⭐⭐⭐</td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td><strong>getByTestId</strong></td>
+                                <td>Không có locator tốt hơn</td>
+                                <td>⭐⭐⭐⭐</td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td><strong>getByPlaceholder</strong></td>
+                                <td>Input có placeholder</td>
+                                <td>⭐⭐⭐</td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td><strong>CSS Selector</strong></td>
+                                <td>Trường hợp đặc biệt</td>
+                                <td>⭐⭐</td>
+                            </tr>
+                            <tr>
+                                <td>7</td>
+                                <td><strong>XPath</strong></td>
+                                <td>Phương án cuối cùng</td>
+                                <td>⭐</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Locator Chaining & Filtering</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>locator-chaining.ts</span></div>
+                        <pre><span class="comment">// Chaining: thu hẹp phạm vi tìm kiếm</span>
+<span class="keyword">const</span> productCard = page.<span class="function">locator</span>(<span class="string">'.product-card'</span>)
+  .<span class="function">filter</span>({ <span class="type">hasText</span>: <span class="string">'iPhone 15'</span> });
+
+<span class="keyword">await</span> productCard.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Mua ngay'</span> }).<span class="function">click</span>();
+
+<span class="comment">// Filter theo element con</span>
+<span class="keyword">const</span> row = page.<span class="function">getByRole</span>(<span class="string">'row'</span>)
+  .<span class="function">filter</span>({ <span class="type">has</span>: page.<span class="function">getByText</span>(<span class="string">'Active'</span>) });
+
+<span class="comment">// nth() - lấy element thứ N</span>
+<span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'listitem'</span>).<span class="function">nth</span>(<span class="number">2</span>).<span class="function">click</span>();
+
+<span class="comment">// first() / last()</span>
+<span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'button'</span>).<span class="function">first</span>().<span class="function">click</span>();</pre>
+                    </div>
+                </div>
+
+                <!-- AUTO-WAITING -->
+                <div class="content-block fade-in" id="auto-waiting">
+                    <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">⏳</span>
+                        Auto-waiting — Chờ thông minh</h2>
+                    <p>Playwright <strong>tự động chờ</strong> element sẵn sàng trước khi thực hiện hành động. Không cần
+                        <code>sleep()</code> hay <code>waitForTimeout()</code>!
+                    </p>
+
+                    <h3>Playwright tự động kiểm tra gì trước khi click?</h3>
+                    <ol>
+                        <li>Element phải <strong>attached</strong> vào DOM</li>
+                        <li>Element phải <strong>visible</strong> (không bị ẩn)</li>
+                        <li>Element phải <strong>stable</strong> (không đang animation)</li>
+                        <li>Element phải <strong>enabled</strong> (không bị disabled)</li>
+                        <li>Element không bị <strong>obscured</strong> (không bị element khác che)</li>
+                    </ol>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>auto-waiting.ts</span></div>
+                        <pre><span class="comment">// ❌ ĐỪNG LÀM THẾ NÀY - Anti-pattern</span>
+<span class="keyword">await</span> page.<span class="function">waitForTimeout</span>(<span class="number">3000</span>); <span class="comment">// Sleep cứng 3 giây!</span>
+<span class="keyword">await</span> page.<span class="function">click</span>(<span class="string">'#submit'</span>);
+
+<span class="comment">// ✅ Playwright tự chờ element sẵn sàng</span>
+<span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Submit'</span> }).<span class="function">click</span>();
+
+<span class="comment">// ✅ Chờ cho đến khi text xuất hiện</span>
+<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'Success!'</span>)).<span class="function">toBeVisible</span>();
+
+<span class="comment">// ✅ Chờ navigation</span>
+<span class="keyword">await</span> <span class="type">Promise</span>.<span class="function">all</span>([
+  page.<span class="function">waitForURL</span>(<span class="string">'**/dashboard'</span>),
+  page.<span class="function">click</span>(<span class="string">'#login-btn'</span>),
+]);
+
+<span class="comment">// ✅ Chờ API response</span>
+<span class="keyword">const</span> responsePromise = page.<span class="function">waitForResponse</span>(<span class="string">'**/api/data'</span>);
+<span class="keyword">await</span> page.<span class="function">click</span>(<span class="string">'#load-data'</span>);
+<span class="keyword">const</span> response = <span class="keyword">await</span> responsePromise;</pre>
+                    </div>
+                </div>
+
+                <!-- ASSERTIONS -->
+                <div class="content-block fade-in" id="assertions">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">✅</span>
+                        Assertions — Kiểm tra kết quả</h2>
+                    <p>Playwright cung cấp <strong>Web-first assertions</strong> với auto-retry. Assertion sẽ tự động
+                        chờ cho đến khi điều kiện đúng (trong timeout).</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>assertions.ts</span></div>
+                        <pre><span class="comment">// PAGE assertions</span>
+<span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveTitle</span>(<span class="string">'Dashboard'</span>);
+<span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveURL</span>(<span class="string">/.*dashboard/</span>);
+
+<span class="comment">// LOCATOR assertions - auto-retry!</span>
+<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'Welcome'</span>)).<span class="function">toBeVisible</span>();
+<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByRole</span>(<span class="string">'button'</span>)).<span class="function">toBeEnabled</span>();
+<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'#input'</span>)).<span class="function">toHaveValue</span>(<span class="string">'hello'</span>);
+<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'.items'</span>)).<span class="function">toHaveCount</span>(<span class="number">5</span>);
+<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'.error'</span>)).<span class="function">toHaveText</span>(<span class="string">'Invalid email'</span>);
+<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'.box'</span>)).<span class="function">toHaveCSS</span>(<span class="string">'color'</span>, <span class="string">'rgb(255, 0, 0)'</span>);
+
+<span class="comment">// NEGATIVE assertions</span>
+<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'Error'</span>)).<span class="function">not</span>.<span class="function">toBeVisible</span>();
+
+<span class="comment">// SOFT assertions - không dừng test khi fail</span>
+<span class="keyword">await</span> <span class="function">expect</span>.<span class="function">soft</span>(page.<span class="function">getByText</span>(<span class="string">'Title'</span>)).<span class="function">toBeVisible</span>();
+<span class="keyword">await</span> <span class="function">expect</span>.<span class="function">soft</span>(page.<span class="function">getByText</span>(<span class="string">'Subtitle'</span>)).<span class="function">toBeVisible</span>();</pre>
+                    </div>
+                </div>
+
+                <!-- TRACE VIEWER -->
+                <div class="content-block fade-in" id="trace-viewer">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">🔬</span>
+                        Trace Viewer — Xem lại mọi thứ</h2>
+                    <p>Trace Viewer là công cụ <strong>siêu mạnh</strong> của Playwright, cho phép bạn xem lại video,
+                        screenshot, console log, network và DOM snapshot sau khi test fail.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>Terminal</span><span>trace commands</span></div>
+                        <pre><span class="comment"># Chạy test với trace (khi fail)</span>
+npx playwright test --trace on-first-retry
+
+<span class="comment"># Mở Trace Viewer</span>
+npx playwright show-trace trace.zip
+
+<span class="comment"># Hoặc cấu hình trong playwright.config.ts</span></pre>
+                    </div>
+
+                    <h3>Trace Viewer hiển thị gì?</h3>
+                    <ul>
+                        <li><strong>Timeline</strong>: Xem từng action theo thứ tự thời gian</li>
+                        <li><strong>DOM Snapshot</strong>: Xem DOM tại thời điểm mỗi action</li>
+                        <li><strong>Network tab</strong>: Tất cả API calls trong quá trình test</li>
+                        <li><strong>Console log</strong>: Toàn bộ console output</li>
+                        <li><strong>Source code</strong>: Highlight dòng code đang chạy</li>
+                    </ul>
+                </div>
+
+                <!-- DEBUGGING -->
+                <div class="content-block fade-in" id="debugging">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🐛</span>
+                        Debugging Tips</h2>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>debugging.ts</span></div>
+                        <pre><span class="comment">// 1. Pause test tại một điểm cụ thể</span>
+<span class="keyword">await</span> page.<span class="function">pause</span>(); <span class="comment">// Mở Playwright Inspector</span>
+
+<span class="comment">// 2. Chụp screenshot</span>
+<span class="keyword">await</span> page.<span class="function">screenshot</span>({ <span class="type">path</span>: <span class="string">'debug.png'</span>, <span class="type">fullPage</span>: <span class="keyword">true</span> });
+
+<span class="comment">// 3. In ra nội dung element</span>
+<span class="keyword">const</span> text = <span class="keyword">await</span> page.<span class="function">locator</span>(<span class="string">'.result'</span>).<span class="function">textContent</span>();
+console.<span class="function">log</span>(<span class="string">'Result:'</span>, text);
+
+<span class="comment">// 4. Evaluate JavaScript trong browser context</span>
+<span class="keyword">const</span> title = <span class="keyword">await</span> page.<span class="function">evaluate</span>(() => document.title);
+
+<span class="comment">// 5. Slow motion mode</span>
+<span class="comment">// Trong playwright.config.ts:</span>
+<span class="comment">// use: { launchOptions: { slowMo: 500 } }</span></pre>
+                    </div>
+
+                    <div class="tip-box info">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-content">
+                            <strong>UI Mode — Cách debug tốt nhất</strong>
+                            <p>Chạy <code>npx playwright test --ui</code> để mở UI Mode. Bạn có thể chạy từng test, xem
+                                kết quả real-time, inspect locators và thậm chí time-travel qua từng step!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONFIG -->
+                <div class="content-block fade-in" id="config">
+                    <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">⚙️</span>
+                        playwright.config.ts</h2>
+                    <p>File config chính của project Playwright. Tại đây bạn cấu hình browsers, timeout, reporter, base
+                        URL, v.v.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>playwright.config.ts</span></div>
+                        <pre><span class="keyword">import</span> { defineConfig, devices } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+
+<span class="keyword">export default</span> <span class="function">defineConfig</span>({
+  testDir: <span class="string">'./tests'</span>,
+  fullyParallel: <span class="keyword">true</span>,         <span class="comment">// Chạy song song</span>
+  retries: <span class="number">2</span>,                    <span class="comment">// Retry khi fail</span>
+  timeout: <span class="number">30000</span>,               <span class="comment">// 30 giây timeout mỗi test</span>
+  reporter: <span class="string">'html'</span>,              <span class="comment">// HTML report</span>
+  
+  use: {
+    baseURL: <span class="string">'https://example.com'</span>,
+    trace: <span class="string">'on-first-retry'</span>,     <span class="comment">// Trace khi retry</span>
+    screenshot: <span class="string">'only-on-failure'</span>,
+    video: <span class="string">'retain-on-failure'</span>,
+  },
+
+  projects: [
+    { name: <span class="string">'chromium'</span>, use: { ...devices[<span class="string">'Desktop Chrome'</span>] } },
+    { name: <span class="string">'firefox'</span>,  use: { ...devices[<span class="string">'Desktop Firefox'</span>] } },
+    { name: <span class="string">'webkit'</span>,   use: { ...devices[<span class="string">'Desktop Safari'</span>] } },
+    { name: <span class="string">'mobile'</span>,   use: { ...devices[<span class="string">'iPhone 14'</span>] } },
+  ],
+});</pre>
+                    </div>
+                </div>
+
+                <div style="text-align:center; padding: 2rem 0;">
+                    <a href="phase1.html" class="btn btn-outline">← Giai đoạn 1</a>
+                    <a href="phase3.html" class="btn btn-primary" style="margin-left:12px">Tiếp: Giai đoạn 3 - POM →</a>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🎭 Playwright Learning Roadmap &mdash; Giai đoạn 2: Playwright Core</p>
+    </footer>
+
+    <script>
+        // Theme toggle
+        (function () {
+            const saved = localStorage.getItem('pw-theme');
+            if (saved === 'dark') document.body.classList.add('dark-theme');
+        })();
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('pw-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        });
+        window.addEventListener('scroll', () => {
+            const s = document.documentElement.scrollTop;
+            const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            document.getElementById('progressBar').style.width = (s / h * 100) + '%';
+        });
+        const sections = document.querySelectorAll('.content-block[id]');
+        const navLinks = document.querySelectorAll('.sidebar-nav a');
+        window.addEventListener('scroll', () => {
+            let c = '';
+            sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) c = s.id; });
+            navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + c));
+        });
+        const obs = new IntersectionObserver(e => e.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); }), { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+    </script>
+</body>
+
+</html>

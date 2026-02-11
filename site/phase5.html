@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giai đoạn 5: Mocking, Visual Testing & CI/CD - Playwright Roadmap</title>
+    <meta name="description"
+        content="Mocking & Intercepting, Visual Testing, CI/CD Integration với GitHub Actions, Docker cho Playwright.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><span>🎭</span> Playwright Roadmap</a>
+        <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('show')">☰</button>
+        <ul class="nav-links">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="phase1.html">GĐ 1: TypeScript</a></li>
+            <li><a href="phase2.html">GĐ 2: Core</a></li>
+            <li><a href="phase3.html">GĐ 3: POM</a></li>
+            <li><a href="phase4.html">GĐ 4: Nâng cao</a></li>
+            <li><a href="phase5.html" class="active">GĐ 5: CI/CD</a></li>
+            <li><button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span
+                        class="icon-sun">🌙</span><span class="icon-moon">☀️</span></button></li>
+        </ul>
+    </nav>
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section class="detail-hero">
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">🏠 Trang chủ</a> <span>/</span> <span>Giai đoạn 5</span></div>
+            <h1>🏛️ Giai đoạn 5: Mocking, Visual & <span class="gradient-text">CI/CD</span></h1>
+            <p class="lead">Cấp độ Architect — kiểm soát hoàn toàn hệ thống. Test edge cases khó, đảm bảo giao diện đẹp
+                trên mọi độ phân giải, và tự động hóa pipeline.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="detail-layout">
+            <aside class="sidebar">
+                <ul class="sidebar-nav">
+                    <li><a href="#mocking">Mocking & Intercepting</a></li>
+                    <li><a href="#mock-advanced">Mock nâng cao</a></li>
+                    <li><a href="#visual-testing">Visual Testing</a></li>
+                    <li><a href="#visual-config">Visual Config & Tips</a></li>
+                    <li><a href="#cicd-overview">CI/CD Overview</a></li>
+                    <li><a href="#github-actions">GitHub Actions</a></li>
+                    <li><a href="#docker">Docker</a></li>
+                    <li><a href="#reporting">Reporting</a></li>
+                    <li><a href="#best-practices">Best Practices tổng hợp</a></li>
+                </ul>
+            </aside>
+
+            <main class="content-area">
+                <!-- MOCKING -->
+                <div class="content-block fade-in" id="mocking">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">🎭</span>
+                        Mocking & Intercepting</h2>
+                    <p>Chặn các request từ trình duyệt lên Server. <strong>Giả lập lỗi 500</strong> để xem UI hiển thị
+                        thông báo lỗi mà không cần làm sập server thật. Giả lập dữ liệu để test nhanh hơn.</p>
+
+                    <h3>Mock API Response</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tests/mock-api.spec.ts</span></div>
+                        <pre><span class="function">test</span>(<span class="string">'hiển thị danh sách sản phẩm từ mock data'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="comment">// 🎭 Chặn request và trả về mock data</span>
+  <span class="keyword">await</span> page.<span class="function">route</span>(<span class="string">'**/api/products'</span>, <span class="keyword">async</span> (route) => {
+    <span class="keyword">await</span> route.<span class="function">fulfill</span>({
+      status: <span class="number">200</span>,
+      contentType: <span class="string">'application/json'</span>,
+      body: <span class="type">JSON</span>.<span class="function">stringify</span>([
+        { id: <span class="number">1</span>, name: <span class="string">'iPhone 15'</span>, price: <span class="number">999</span> },
+        { id: <span class="number">2</span>, name: <span class="string">'MacBook Pro'</span>, price: <span class="number">2499</span> },
+      ]),
+    });
+  });
+
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'/products'</span>);
+  <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'iPhone 15'</span>)).<span class="function">toBeVisible</span>();
+  <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'MacBook Pro'</span>)).<span class="function">toBeVisible</span>();
+});
+
+<span class="function">test</span>(<span class="string">'hiển thị lỗi khi server trả 500'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="comment">// 💥 Giả lập Server Error</span>
+  <span class="keyword">await</span> page.<span class="function">route</span>(<span class="string">'**/api/products'</span>, <span class="keyword">async</span> (route) => {
+    <span class="keyword">await</span> route.<span class="function">fulfill</span>({
+      status: <span class="number">500</span>,
+      body: <span class="string">'Internal Server Error'</span>,
+    });
+  });
+
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'/products'</span>);
+  <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'Something went wrong'</span>)).<span class="function">toBeVisible</span>();
+});</pre>
+                    </div>
+                </div>
+
+                <!-- MOCK ADVANCED -->
+                <div class="content-block fade-in" id="mock-advanced">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🔧</span> Mock
+                        nâng cao</h2>
+
+                    <h3>Modify response (thay đổi một phần response thật)</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>modify-response.ts</span></div>
+                        <pre><span class="keyword">await</span> page.<span class="function">route</span>(<span class="string">'**/api/user/profile'</span>, <span class="keyword">async</span> (route) => {
+  <span class="comment">// Gọi API thật, rồi thay đổi 1 phần response</span>
+  <span class="keyword">const</span> response = <span class="keyword">await</span> route.<span class="function">fetch</span>();
+  <span class="keyword">const</span> json = <span class="keyword">await</span> response.<span class="function">json</span>();
+  
+  <span class="comment">// Thay đổi tên user thành "Test User"</span>
+  json.name = <span class="string">'Test User'</span>;
+  json.isPremium = <span class="keyword">true</span>;
+  
+  <span class="keyword">await</span> route.<span class="function">fulfill</span>({ response, json });
+});</pre>
+                    </div>
+
+                    <h3>Abort request (chặn request hoàn toàn)</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>abort-request.ts</span></div>
+                        <pre><span class="comment">// Block images để test load nhanh hơn</span>
+<span class="keyword">await</span> page.<span class="function">route</span>(<span class="string">'**/*.{png,jpg,jpeg,gif,svg}'</span>, (route) => route.<span class="function">abort</span>());
+
+<span class="comment">// Block analytics/tracking</span>
+<span class="keyword">await</span> page.<span class="function">route</span>(<span class="string">'**/analytics/**'</span>, (route) => route.<span class="function">abort</span>());
+<span class="keyword">await</span> page.<span class="function">route</span>(<span class="string">'**/google-analytics**'</span>, (route) => route.<span class="function">abort</span>());
+
+<span class="comment">// Simulate slow network</span>
+<span class="keyword">await</span> page.<span class="function">route</span>(<span class="string">'**/api/**'</span>, <span class="keyword">async</span> (route) => {
+  <span class="keyword">await</span> <span class="keyword">new</span> <span class="type">Promise</span>(r => <span class="function">setTimeout</span>(r, <span class="number">3000</span>)); <span class="comment">// Delay 3 giây</span>
+  <span class="keyword">await</span> route.<span class="function">continue</span>();
+});</pre>
+                    </div>
+
+                    <div class="tip-box info">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-content">
+                            <strong>HAR file - Record & Replay</strong>
+                            <p>Bạn có thể record tất cả network traffic vào HAR file, rồi replay trong test. Hữu ích khi
+                                API chưa sẵn sàng hoặc khi muốn test offline:
+                                <code>npx playwright open --save-har=data.har https://example.com</code>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VISUAL TESTING -->
+                <div class="content-block fade-in" id="visual-testing">
+                    <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">📸</span>
+                        Visual Testing</h2>
+                    <p>Playwright so sánh <strong>ảnh chụp màn hình hiện tại</strong> với <strong>ảnh mẫu (golden
+                            image)</strong> để tìm ra sai sót về CSS. Pixel-perfect testing!</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tests/visual.spec.ts</span></div>
+                        <pre><span class="function">test</span>(<span class="string">'homepage visual regression'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'/'</span>);
+  
+  <span class="comment">// So sánh toàn bộ trang</span>
+  <span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveScreenshot</span>(<span class="string">'homepage.png'</span>);
+});
+
+<span class="function">test</span>(<span class="string">'login form visual'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'/login'</span>);
+  
+  <span class="comment">// So sánh chỉ 1 component</span>
+  <span class="keyword">const</span> loginForm = page.<span class="function">locator</span>(<span class="string">'#login-form'</span>);
+  <span class="keyword">await</span> <span class="function">expect</span>(loginForm).<span class="function">toHaveScreenshot</span>(<span class="string">'login-form.png'</span>);
+});
+
+<span class="function">test</span>(<span class="string">'responsive design'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="comment">// Test mobile viewport</span>
+  <span class="keyword">await</span> page.<span class="function">setViewportSize</span>({ <span class="type">width</span>: <span class="number">375</span>, <span class="type">height</span>: <span class="number">812</span> });
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'/'</span>);
+  <span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveScreenshot</span>(<span class="string">'homepage-mobile.png'</span>);
+});</pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>Terminal</span><span>Visual testing workflow</span></div>
+                        <pre><span class="comment"># Lần chạy đầu tiên: tạo golden images</span>
+npx playwright test --update-snapshots
+
+<span class="comment"># Các lần sau: so sánh với golden images</span>
+npx playwright test
+
+<span class="comment"># Nếu UI thay đổi, update golden images</span>
+npx playwright test --update-snapshots</pre>
+                    </div>
+                </div>
+
+                <!-- VISUAL CONFIG -->
+                <div class="content-block fade-in" id="visual-config">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">⚙️</span>
+                        Visual Testing Config & Tips</h2>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>visual-config.ts</span></div>
+                        <pre><span class="comment">// Cho phép sai lệch nhỏ (anti-aliasing, font rendering)</span>
+<span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveScreenshot</span>(<span class="string">'page.png'</span>, {
+  maxDiffPixelRatio: <span class="number">0.01</span>, <span class="comment">// Cho phép 1% pixel khác biệt</span>
+  maxDiffPixels: <span class="number">100</span>,       <span class="comment">// Hoặc tối đa 100 pixels</span>
+  threshold: <span class="number">0.2</span>,           <span class="comment">// Ngưỡng color difference</span>
+});
+
+<span class="comment">// Mask element động (thời gian, quảng cáo)</span>
+<span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveScreenshot</span>(<span class="string">'page.png'</span>, {
+  mask: [
+    page.<span class="function">locator</span>(<span class="string">'.timestamp'</span>),
+    page.<span class="function">locator</span>(<span class="string">'.ad-banner'</span>),
+  ],
+});
+
+<span class="comment">// Chờ animation hoàn thành trước khi chụp</span>
+<span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveScreenshot</span>({ <span class="type">animations</span>: <span class="string">'disabled'</span> });</pre>
+                    </div>
+                </div>
+
+                <!-- CI/CD OVERVIEW -->
+                <div class="content-block fade-in" id="cicd-overview">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">🔄</span>
+                        CI/CD Overview</h2>
+                    <p>Đưa bộ test lên CI/CD pipeline để <strong>tự động chạy mỗi khi Developer push code mới</strong>.
+                        Phát hiện bug sớm = giảm chi phí sửa lỗi!</p>
+
+                    <h3>Quy trình CI/CD với Playwright</h3>
+                    <ol>
+                        <li><strong>Developer push code</strong> lên Git</li>
+                        <li><strong>CI trigger</strong>: Pipeline tự động khởi chạy</li>
+                        <li><strong>Install dependencies</strong>: <code>npm ci</code> +
+                            <code>npx playwright install</code>
+                        </li>
+                        <li><strong>Chạy test</strong>: <code>npx playwright test</code></li>
+                        <li><strong>Upload report</strong>: HTML report, screenshots, traces</li>
+                        <li><strong>Notify</strong>: Gửi kết quả về Slack/Teams</li>
+                    </ol>
+                </div>
+
+                <!-- GITHUB ACTIONS -->
+                <div class="content-block fade-in" id="github-actions">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🐙</span>
+                        GitHub Actions</h2>
+                    <div class="code-block">
+                        <div class="code-header"><span>YAML</span><span>.github/workflows/playwright.yml</span></div>
+                        <pre><span class="type">name</span>: Playwright Tests
+<span class="type">on</span>:
+  <span class="type">push</span>:
+    <span class="type">branches</span>: [ main, develop ]
+  <span class="type">pull_request</span>:
+    <span class="type">branches</span>: [ main ]
+
+<span class="type">jobs</span>:
+  <span class="type">test</span>:
+    <span class="type">timeout-minutes</span>: <span class="number">60</span>
+    <span class="type">runs-on</span>: ubuntu-latest
+    
+    <span class="type">steps</span>:
+    - <span class="type">uses</span>: actions/checkout@v4
+    
+    - <span class="type">uses</span>: actions/setup-node@v4
+      <span class="type">with</span>:
+        <span class="type">node-version</span>: <span class="number">20</span>
+    
+    - <span class="type">name</span>: Install dependencies
+      <span class="type">run</span>: npm ci
+    
+    - <span class="type">name</span>: Install Playwright Browsers
+      <span class="type">run</span>: npx playwright install --with-deps
+    
+    - <span class="type">name</span>: Run Playwright tests
+      <span class="type">run</span>: npx playwright test
+    
+    - <span class="type">uses</span>: actions/upload-artifact@v4
+      <span class="type">if</span>: ${{ !cancelled() }}
+      <span class="type">with</span>:
+        <span class="type">name</span>: playwright-report
+        <span class="type">path</span>: playwright-report/
+        <span class="type">retention-days</span>: <span class="number">30</span></pre>
+                    </div>
+
+                    <div class="tip-box info">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-content">
+                            <strong>Sharding — Chạy song song nhiều máy</strong>
+                            <p>Chia test ra nhiều shard để chạy trên nhiều runners cùng lúc:
+                                <code>npx playwright test --shard=1/4</code>. Giảm thời gian chạy từ 20 phút xuống 5
+                                phút!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DOCKER -->
+                <div class="content-block fade-in" id="docker">
+                    <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">🐳</span>
+                        Docker</h2>
+                    <p>Chạy Playwright trong Docker container đảm bảo <strong>môi trường nhất quán</strong> giữa local
+                        và CI.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>Docker</span><span>Dockerfile</span></div>
+                        <pre><span class="keyword">FROM</span> mcr.microsoft.com/playwright:v1.48.0-noble
+
+<span class="keyword">WORKDIR</span> /app
+<span class="keyword">COPY</span> package*.json ./
+<span class="keyword">RUN</span> npm ci
+<span class="keyword">COPY</span> . .
+
+<span class="keyword">CMD</span> ["npx", "playwright", "test"]</pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>Terminal</span><span>docker commands</span></div>
+                        <pre><span class="comment"># Build image</span>
+docker build -t my-playwright-tests .
+
+<span class="comment"># Run tests</span>
+docker run --rm my-playwright-tests
+
+<span class="comment"># Hoặc dùng official image trực tiếp</span>
+docker run --rm -v $(pwd):/app -w /app \
+  mcr.microsoft.com/playwright:latest \
+  npx playwright test</pre>
+                    </div>
+                </div>
+
+                <!-- REPORTING -->
+                <div class="content-block fade-in" id="reporting">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">📊</span>
+                        Reporting</h2>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>playwright.config.ts</span></div>
+                        <pre><span class="keyword">export default</span> <span class="function">defineConfig</span>({
+  reporter: [
+    [<span class="string">'html'</span>, { <span class="type">open</span>: <span class="string">'never'</span> }],           <span class="comment">// HTML report</span>
+    [<span class="string">'json'</span>, { <span class="type">outputFile</span>: <span class="string">'results.json'</span> }], <span class="comment">// JSON cho parsing</span>
+    [<span class="string">'junit'</span>, { <span class="type">outputFile</span>: <span class="string">'results.xml'</span> }], <span class="comment">// JUnit cho CI tools</span>
+    [<span class="string">'list'</span>],                                  <span class="comment">// Console output</span>
+  ],
+});</pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>Terminal</span><span>xem report</span></div>
+                        <pre><span class="comment"># Mở HTML report</span>
+npx playwright show-report
+
+<span class="comment"># Report tự động mở khi có test fail</span>
+<span class="comment"># Cấu hình: reporter: [['html', { open: 'on-failure' }]]</span></pre>
+                    </div>
+                </div>
+
+                <!-- BEST PRACTICES -->
+                <div class="content-block fade-in" id="best-practices">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">🏆</span>
+                        Best Practices tổng hợp</h2>
+
+                    <h3>✅ Nên làm</h3>
+                    <ul>
+                        <li><strong>User-facing locators</strong>: Ưu tiên <code>getByRole</code>,
+                            <code>getByText</code>, <code>getByLabel</code>
+                        </li>
+                        <li><strong>Await mọi thứ</strong>: Mỗi interaction và assertion đều cần <code>await</code></li>
+                        <li><strong>Test independence</strong>: Mỗi test phải chạy độc lập, không phụ thuộc test khác
+                        </li>
+                        <li><strong>API để setup data</strong>: Tạo/xóa data qua API thay vì UI</li>
+                        <li><strong>Storage State</strong>: Login 1 lần, reuse cho toàn bộ suite</li>
+                        <li><strong>Meaningful test names</strong>: Tên test mô tả hành vi, không phải bước thực hiện
+                        </li>
+                        <li><strong>CI/CD integration</strong>: Test tự động chạy khi push code</li>
+                    </ul>
+
+                    <h3>❌ Tránh làm</h3>
+                    <ul>
+                        <li><strong>Không dùng <code>waitForTimeout</code></strong>: Thay bằng auto-waiting assertions
+                        </li>
+                        <li><strong>Không hard-code XPath</strong>: Dễ vỡ khi DOM thay đổi</li>
+                        <li><strong>Không chia sẻ state giữa tests</strong>: Gây ra flaky tests</li>
+                        <li><strong>Không skip error handling</strong>: Dùng try/catch cho setup/teardown</li>
+                        <li><strong>Không test quá nhiều thứ trong 1 test</strong>: Mỗi test nên verify 1 behavior</li>
+                    </ul>
+
+                    <div class="tip-box important">
+                        <span class="tip-icon">🎯</span>
+                        <div class="tip-content">
+                            <strong>Nguyên tắc vàng của Automation Testing</strong>
+                            <p>Test pyramid: <strong>Nhiều Unit tests</strong> (nhanh, rẻ) > <strong>Vừa phải
+                                    Integration tests</strong> > <strong>Ít E2E tests</strong> (chậm, đắt). Playwright
+                                dùng cho E2E — chỉ test các flow quan trọng nhất của user.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align:center; padding: 2rem 0;">
+                    <a href="phase4.html" class="btn btn-outline">← Giai đoạn 4</a>
+                    <a href="index.html" class="btn btn-primary" style="margin-left:12px">🏠 Về trang chủ</a>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🎭 Playwright Learning Roadmap &mdash; Giai đoạn 5: Mocking, Visual & CI/CD. Chúc mừng bạn đã hoàn thành lộ
+            trình! 🎉</p>
+    </footer>
+    <script>
+        // Theme toggle
+        (function () {
+            const saved = localStorage.getItem('pw-theme');
+            if (saved === 'dark') document.body.classList.add('dark-theme');
+        })();
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('pw-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        });
+        window.addEventListener('scroll', () => { const s = document.documentElement.scrollTop; const h = document.documentElement.scrollHeight - document.documentElement.clientHeight; document.getElementById('progressBar').style.width = (s / h * 100) + '%'; });
+        const secs = document.querySelectorAll('.content-block[id]'); const navs = document.querySelectorAll('.sidebar-nav a');
+        window.addEventListener('scroll', () => { let c = ''; secs.forEach(s => { if (window.scrollY >= s.offsetTop - 120) c = s.id; }); navs.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + c)); });
+        const obs = new IntersectionObserver(e => e.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); }), { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+    </script>
+</body>
+
+</html>

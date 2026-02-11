@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lộ Trình Playwright - Từ Zero đến Architect</title>
+    <meta name="description"
+        content="Lộ trình học Playwright từ cơ bản đến nâng cao. Xây dựng kỹ năng Automation Testing chuyên nghiệp trong 5 tuần.">
+    <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" href="favicon.png">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="logo"><span>🎭</span> Playwright Roadmap</a>
+        <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('show')">☰</button>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Trang chủ</a></li>
+            <li><a href="phase1.html">GĐ 1: TypeScript</a></li>
+            <li><a href="phase2.html">GĐ 2: Core</a></li>
+            <li><a href="phase3.html">GĐ 3: POM</a></li>
+            <li><a href="phase4.html">GĐ 4: Nâng cao</a></li>
+            <li><a href="phase5.html">GĐ 5: CI/CD</a></li>
+            <li><button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span
+                        class="icon-sun">🌙</span><span class="icon-moon">☀️</span></button></li>
+        </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">🚀 Lộ trình 5 tuần • Từ cơ bản đến chuyên gia</div>
+            <h1>Chinh phục <span class="gradient-text">Playwright</span> một cách bài bản</h1>
+            <p>Lộ trình chi tiết giúp bạn trở thành Automation Architect với Playwright & TypeScript. Mỗi giai đoạn được
+                thiết kế để xây dựng nền tảng vững chắc.</p>
+            <div class="hero-cta">
+                <a href="phase1.html" class="btn btn-primary">🏁 Bắt đầu học ngay</a>
+                <a href="#roadmap" class="btn btn-outline">📋 Xem lộ trình</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROADMAP OVERVIEW -->
+    <section class="section" id="roadmap">
+        <div class="container">
+            <h2 class="section-title">📍 Tổng quan Lộ trình</h2>
+            <p class="section-subtitle">5 giai đoạn được thiết kế khoa học, mỗi giai đoạn xây dựng trên nền tảng của
+                giai đoạn trước.</p>
+
+            <div class="roadmap-grid">
+                <!-- Phase 1 -->
+                <a href="phase1.html" class="phase-card phase-1 fade-in">
+                    <div class="phase-number">Tuần 1</div>
+                    <h3>⚡ Xây móng với TypeScript</h3>
+                    <p>Nắm vững TypeScript trước khi chạm vào Playwright. Async/Await, Types, Interfaces và Arrow
+                        Functions là nền tảng không thể thiếu.</p>
+                    <div class="phase-topics">
+                        <span class="topic-tag">Async/Await</span>
+                        <span class="topic-tag">Promises</span>
+                        <span class="topic-tag">Types & Interfaces</span>
+                        <span class="topic-tag">Arrow Functions</span>
+                        <span class="topic-tag">Callbacks</span>
+                        <span class="topic-tag">Destructuring</span>
+                    </div>
+                    <span class="arrow">→</span>
+                </a>
+
+                <!-- Phase 2 -->
+                <a href="phase2.html" class="phase-card phase-2 fade-in">
+                    <div class="phase-number">Tuần 2</div>
+                    <h3>🎯 Playwright Core</h3>
+                    <p>Học cách tương tác với trình duyệt một cách ổn định. Locators thông minh, Auto-waiting và
+                        Debugging chuyên nghiệp.</p>
+                    <div class="phase-topics">
+                        <span class="topic-tag">Locators</span>
+                        <span class="topic-tag">Auto-waiting</span>
+                        <span class="topic-tag">Assertions</span>
+                        <span class="topic-tag">Trace Viewer</span>
+                        <span class="topic-tag">Debugging</span>
+                        <span class="topic-tag">Screenshots</span>
+                    </div>
+                    <span class="arrow">→</span>
+                </a>
+
+                <!-- Phase 3 -->
+                <a href="phase3.html" class="phase-card phase-3 fade-in">
+                    <div class="phase-number">Tuần 3</div>
+                    <h3>🏗️ Tổ chức Code & Dữ liệu</h3>
+                    <p>Viết code sạch như một kỹ sư thực thụ. Page Object Model, Test Data Management và Custom
+                        Fixtures.</p>
+                    <div class="phase-topics">
+                        <span class="topic-tag">Page Object Model</span>
+                        <span class="topic-tag">Test Data (.json/.csv)</span>
+                        <span class="topic-tag">Fixtures</span>
+                        <span class="topic-tag">Custom Fixtures</span>
+                        <span class="topic-tag">Project Config</span>
+                    </div>
+                    <span class="arrow">→</span>
+                </a>
+
+                <!-- Phase 4 -->
+                <a href="phase4.html" class="phase-card phase-4 fade-in">
+                    <div class="phase-number">Tuần 4</div>
+                    <h3>🚀 Tối ưu & Nâng cao</h3>
+                    <p>Khác biệt với một Junior scripter. Authentication reuse, API Testing và xử lý Dynamic Elements.
+                    </p>
+                    <div class="phase-topics">
+                        <span class="topic-tag">Storage State</span>
+                        <span class="topic-tag">API Testing</span>
+                        <span class="topic-tag">Dynamic Elements</span>
+                        <span class="topic-tag">Parallel Testing</span>
+                        <span class="topic-tag">Regex Locators</span>
+                    </div>
+                    <span class="arrow">→</span>
+                </a>
+
+                <!-- Phase 5 -->
+                <a href="phase5.html" class="phase-card phase-5 fade-in">
+                    <div class="phase-number">Tuần 5+</div>
+                    <h3>🏛️ Mocking, Visual & CI/CD</h3>
+                    <p>Cấp độ Architect - kiểm soát hoàn toàn hệ thống. Mocking requests, Visual Testing và tích hợp
+                        CI/CD pipeline.</p>
+                    <div class="phase-topics">
+                        <span class="topic-tag">Mocking & Intercepting</span>
+                        <span class="topic-tag">Visual Testing</span>
+                        <span class="topic-tag">CI/CD</span>
+                        <span class="topic-tag">GitHub Actions</span>
+                        <span class="topic-tag">Docker</span>
+                    </div>
+                    <span class="arrow">→</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY PLAYWRIGHT -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">🤔 Tại sao chọn Playwright?</h2>
+            <p class="section-subtitle">So sánh nhanh với các công cụ automation phổ biến khác.</p>
+
+            <div class="card">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Tính năng</th>
+                            <th>Playwright</th>
+                            <th>Cypress</th>
+                            <th>Selenium</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Đa trình duyệt</strong></td>
+                            <td>✅ Chromium, Firefox, WebKit</td>
+                            <td>⚠️ Hạn chế</td>
+                            <td>✅ Tất cả</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Auto-waiting</strong></td>
+                            <td>✅ Tích hợp sẵn</td>
+                            <td>✅ Tích hợp sẵn</td>
+                            <td>❌ Cần viết thêm</td>
+                        </tr>
+                        <tr>
+                            <td><strong>API Testing</strong></td>
+                            <td>✅ Tích hợp sẵn</td>
+                            <td>✅ Tích hợp sẵn</td>
+                            <td>❌ Cần thư viện ngoài</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tốc độ thực thi</strong></td>
+                            <td>🚀 Rất nhanh</td>
+                            <td>⚡ Nhanh</td>
+                            <td>🐢 Chậm hơn</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Multi-tab / Multi-origin</strong></td>
+                            <td>✅ Hỗ trợ tốt</td>
+                            <td>❌ Hạn chế</td>
+                            <td>⚠️ Phức tạp</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Trace Viewer</strong></td>
+                            <td>✅ Tuyệt vời</td>
+                            <td>⚠️ Dashboard riêng</td>
+                            <td>❌ Không có</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>🎭 Playwright Learning Roadmap &mdash; Được xây dựng với ❤️ để giúp bạn trở thành Automation Architect</p>
+    </footer>
+
+    <script>
+        // Theme toggle
+        (function () {
+            const saved = localStorage.getItem('pw-theme');
+            if (saved === 'dark') document.body.classList.add('dark-theme');
+        })();
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('pw-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        });
+
+        // Fade-in animation on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    </script>
+</body>
+
+</html>

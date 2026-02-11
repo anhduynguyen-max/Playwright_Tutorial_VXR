@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giai đoạn 4: Tối ưu hóa & Kỹ thuật nâng cao - Playwright Roadmap</title>
+    <meta name="description"
+        content="Authentication Reuse, API Testing Integration, Handling Dynamic Elements, Parallel Testing trong Playwright.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><span>🎭</span> Playwright Roadmap</a>
+        <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('show')">☰</button>
+        <ul class="nav-links">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="phase1.html">GĐ 1: TypeScript</a></li>
+            <li><a href="phase2.html">GĐ 2: Core</a></li>
+            <li><a href="phase3.html">GĐ 3: POM</a></li>
+            <li><a href="phase4.html" class="active">GĐ 4: Nâng cao</a></li>
+            <li><a href="phase5.html">GĐ 5: CI/CD</a></li>
+            <li><button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span
+                        class="icon-sun">🌙</span><span class="icon-moon">☀️</span></button></li>
+        </ul>
+    </nav>
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section class="detail-hero">
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">🏠 Trang chủ</a> <span>/</span> <span>Giai đoạn 4</span></div>
+            <h1>🚀 Giai đoạn 4: Tối ưu hóa & <span class="gradient-text">Kỹ thuật nâng cao</span></h1>
+            <p class="lead">Đây là phần giúp bạn khác biệt với một "Junior scripter". Tiết kiệm thời gian từ 10 phút
+                xuống 2 phút nhờ dùng lại session và chuẩn bị data qua API.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="detail-layout">
+            <aside class="sidebar">
+                <ul class="sidebar-nav">
+                    <li><a href="#storage-state">Authentication Reuse</a></li>
+                    <li><a href="#global-setup">Global Setup/Teardown</a></li>
+                    <li><a href="#api-testing">API Testing Integration</a></li>
+                    <li><a href="#api-setup-data">API để Setup Data</a></li>
+                    <li><a href="#dynamic-elements">Dynamic Elements</a></li>
+                    <li><a href="#iframe-popup">iFrames & Popups</a></li>
+                    <li><a href="#parallel">Parallel Testing</a></li>
+                    <li><a href="#tags">Test Tagging & Filtering</a></li>
+                </ul>
+            </aside>
+
+            <main class="content-area">
+                <!-- STORAGE STATE -->
+                <div class="content-block fade-in" id="storage-state">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">🔐</span>
+                        Authentication Reuse (Storage State)</h2>
+                    <p>Thay vì <strong>mỗi test case đều login lại</strong>, bạn login 1 lần, lưu cookies/localStorage
+                        vào file <code>.json</code> và nạp vào các test sau. Tiết kiệm hàng phút mỗi lần chạy suite!</p>
+
+                    <h3>Bước 1: Tạo auth setup</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tests/auth.setup.ts</span></div>
+                        <pre><span class="keyword">import</span> { test <span class="keyword">as</span> setup } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+
+<span class="keyword">const</span> authFile = <span class="string">'playwright/.auth/user.json'</span>;
+
+setup(<span class="string">'authenticate'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="comment">// Login 1 lần duy nhất</span>
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'/login'</span>);
+  <span class="keyword">await</span> page.<span class="function">getByLabel</span>(<span class="string">'Email'</span>).<span class="function">fill</span>(<span class="string">'admin@test.com'</span>);
+  <span class="keyword">await</span> page.<span class="function">getByLabel</span>(<span class="string">'Password'</span>).<span class="function">fill</span>(<span class="string">'secret123'</span>);
+  <span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Sign in'</span> }).<span class="function">click</span>();
+  
+  <span class="comment">// Chờ login thành công</span>
+  <span class="keyword">await</span> page.<span class="function">waitForURL</span>(<span class="string">'/dashboard'</span>);
+  
+  <span class="comment">// 💾 Lưu cookies & localStorage vào file</span>
+  <span class="keyword">await</span> page.context().<span class="function">storageState</span>({ <span class="type">path</span>: authFile });
+});</pre>
+                    </div>
+
+                    <h3>Bước 2: Cấu hình config</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>playwright.config.ts</span></div>
+                        <pre><span class="keyword">export default</span> <span class="function">defineConfig</span>({
+  projects: [
+    <span class="comment">// Project setup - chạy đầu tiên</span>
+    {
+      name: <span class="string">'setup'</span>,
+      testMatch: <span class="string">/.*\.setup\.ts/</span>,
+    },
+    <span class="comment">// Project chính - dùng lại auth state</span>
+    {
+      name: <span class="string">'chromium'</span>,
+      use: {
+        ...devices[<span class="string">'Desktop Chrome'</span>],
+        storageState: <span class="string">'playwright/.auth/user.json'</span>, <span class="comment">// 👈 Nạp auth</span>
+      },
+      dependencies: [<span class="string">'setup'</span>], <span class="comment">// 👈 Chạy setup trước</span>
+    },
+  ],
+});</pre>
+                    </div>
+
+                    <div class="tip-box important">
+                        <span class="tip-icon">🚨</span>
+                        <div class="tip-content">
+                            <strong>Quan trọng</strong>
+                            <p>Thêm <code>playwright/.auth/</code> vào <code>.gitignore</code> để không commit auth
+                                files lên repository!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GLOBAL SETUP -->
+                <div class="content-block fade-in" id="global-setup">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🌍</span>
+                        Global Setup & Teardown</h2>
+                    <p>Chạy code <strong>trước/sau toàn bộ test suite</strong>. Hữu ích cho việc seed database, start
+                        server, hoặc cleanup.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>global-setup.ts</span></div>
+                        <pre><span class="keyword">import</span> { <span class="type">FullConfig</span> } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+
+<span class="keyword">async function</span> <span class="function">globalSetup</span>(config: <span class="type">FullConfig</span>) {
+  console.<span class="function">log</span>(<span class="string">'🚀 Setting up test environment...'</span>);
+  <span class="comment">// Seed database, start mock server, etc.</span>
+}
+
+<span class="keyword">async function</span> <span class="function">globalTeardown</span>(config: <span class="type">FullConfig</span>) {
+  console.<span class="function">log</span>(<span class="string">'🧹 Cleaning up...'</span>);
+  <span class="comment">// Cleanup database, stop servers, etc.</span>
+}
+
+<span class="keyword">export default</span> globalSetup;
+
+<span class="comment">// Trong playwright.config.ts:</span>
+<span class="comment">// globalSetup: require.resolve('./global-setup'),</span>
+<span class="comment">// globalTeardown: require.resolve('./global-teardown'),</span></pre>
+                    </div>
+                </div>
+
+                <!-- API TESTING -->
+                <div class="content-block fade-in" id="api-testing">
+                    <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">🔌</span> API
+                        Testing Integration</h2>
+                    <p>Playwright có <strong>built-in API testing</strong> qua <code>request</code> context. Nhanh hơn
+                        UI gấp 10 lần để tạo/xóa data.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tests/api.spec.ts</span></div>
+                        <pre><span class="keyword">import</span> { test, expect } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+
+<span class="function">test.describe</span>(<span class="string">'API Tests'</span>, () => {
+  <span class="function">test</span>(<span class="string">'GET /api/users trả về danh sách users'</span>, <span class="keyword">async</span> ({ request }) => {
+    <span class="keyword">const</span> response = <span class="keyword">await</span> request.<span class="function">get</span>(<span class="string">'/api/users'</span>);
+    
+    <span class="keyword">await</span> <span class="function">expect</span>(response).<span class="function">toBeOK</span>(); <span class="comment">// Status 200-299</span>
+    
+    <span class="keyword">const</span> body = <span class="keyword">await</span> response.<span class="function">json</span>();
+    <span class="function">expect</span>(body.length).<span class="function">toBeGreaterThan</span>(<span class="number">0</span>);
+  });
+
+  <span class="function">test</span>(<span class="string">'POST /api/users tạo user mới'</span>, <span class="keyword">async</span> ({ request }) => {
+    <span class="keyword">const</span> response = <span class="keyword">await</span> request.<span class="function">post</span>(<span class="string">'/api/users'</span>, {
+      data: {
+        name: <span class="string">'Test User'</span>,
+        email: <span class="string">'test@example.com'</span>,
+      },
+    });
+    
+    <span class="function">expect</span>(response.<span class="function">status</span>()).<span class="function">toBe</span>(<span class="number">201</span>);
+    <span class="keyword">const</span> user = <span class="keyword">await</span> response.<span class="function">json</span>();
+    <span class="function">expect</span>(user.name).<span class="function">toBe</span>(<span class="string">'Test User'</span>);
+  });
+});</pre>
+                    </div>
+                </div>
+
+                <!-- API SETUP DATA -->
+                <div class="content-block fade-in" id="api-setup-data">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">⚡</span> API
+                        để Setup Test Data</h2>
+                    <p>Tạo data qua API <strong>nhanh hơn UI gấp 10 lần</strong>. Thay vì click qua 5 bước để tạo sản
+                        phẩm, gọi 1 API là xong!</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tests/product-checkout.spec.ts</span>
+                        </div>
+                        <pre><span class="function">test</span>(<span class="string">'checkout sản phẩm'</span>, <span class="keyword">async</span> ({ page, request }) => {
+  <span class="comment">// 📌 Setup: Tạo sản phẩm bằng API (nhanh!)</span>
+  <span class="keyword">const</span> resp = <span class="keyword">await</span> request.<span class="function">post</span>(<span class="string">'/api/products'</span>, {
+    data: { name: <span class="string">'Test Product'</span>, price: <span class="number">99.99</span> }
+  });
+  <span class="keyword">const</span> product = <span class="keyword">await</span> resp.<span class="function">json</span>();
+
+  <span class="comment">// 🎭 Test: Checkout trên UI</span>
+  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">`/products/${product.id}`</span>);
+  <span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Add to Cart'</span> }).<span class="function">click</span>();
+  <span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Checkout'</span> }).<span class="function">click</span>();
+  <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'Order confirmed'</span>)).<span class="function">toBeVisible</span>();
+
+  <span class="comment">// 🧹 Teardown: Xóa sản phẩm bằng API</span>
+  <span class="keyword">await</span> request.<span class="function">delete</span>(<span class="string">`/api/products/${product.id}`</span>);
+});</pre>
+                    </div>
+                </div>
+
+                <!-- DYNAMIC ELEMENTS -->
+                <div class="content-block fade-in" id="dynamic-elements">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">🎲</span>
+                        Handling Dynamic Elements</h2>
+                    <p>Kỹ thuật xử lý các element có <strong>ID/class thay đổi liên tục</strong> (React, Angular
+                        generated IDs).</p>
+
+                    <h3>Cách 1: Regex Locators</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>dynamic-locators.ts</span></div>
+                        <pre><span class="comment">// Element có ID thay đổi: id="product-abc123", id="product-xyz789"</span>
+page.<span class="function">locator</span>(<span class="string">'[id^="product-"]'</span>); <span class="comment">// CSS: bắt đầu bằng "product-"</span>
+
+<span class="comment">// getByRole với regex</span>
+page.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">/submit|send/i</span> });
+
+<span class="comment">// getByText với regex</span>
+page.<span class="function">getByText</span>(<span class="string">/total:\s*\$\d+/i</span>); <span class="comment">// Matches: "Total: $99"</span></pre>
+                    </div>
+
+                    <h3>Cách 2: Quan hệ cha-con</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>parent-child.ts</span></div>
+                        <pre><span class="comment">// Tìm button "Delete" TRONG row chứa text "John"</span>
+<span class="keyword">const</span> row = page.<span class="function">getByRole</span>(<span class="string">'row'</span>).<span class="function">filter</span>({ <span class="type">hasText</span>: <span class="string">'John'</span> });
+<span class="keyword">await</span> row.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Delete'</span> }).<span class="function">click</span>();
+
+<span class="comment">// locator() với has: (element chứa child cụ thể)</span>
+<span class="keyword">const</span> card = page.<span class="function">locator</span>(<span class="string">'.card'</span>).<span class="function">filter</span>({
+  <span class="type">has</span>: page.<span class="function">getByText</span>(<span class="string">'Premium'</span>),
+});
+
+<span class="comment">// Dùng .. để lên element cha (XPath)</span>
+page.<span class="function">locator</span>(<span class="string">'text=John >> xpath=..'</span>); <span class="comment">// Lên cha của element chứa "John"</span></pre>
+                    </div>
+
+                    <h3>Cách 3: data-testid</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>testid.ts</span></div>
+                        <pre><span class="comment">// Yêu cầu Frontend Dev thêm data-testid vào element</span>
+<span class="comment">// HTML: &lt;button data-testid="submit-order"&gt;Submit&lt;/button&gt;</span>
+<span class="keyword">await</span> page.<span class="function">getByTestId</span>(<span class="string">'submit-order'</span>).<span class="function">click</span>();
+
+<span class="comment">// Custom testid attribute (config)</span>
+<span class="comment">// playwright.config.ts: use: { testIdAttribute: 'data-qa' }</span></pre>
+                    </div>
+                </div>
+
+                <!-- IFRAMES & POPUPS -->
+                <div class="content-block fade-in" id="iframe-popup">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🪟</span>
+                        iFrames & Popups</h2>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>iframes-popups.ts</span></div>
+                        <pre><span class="comment">// iFrame - tương tác bên trong iframe</span>
+<span class="keyword">const</span> frame = page.<span class="function">frameLocator</span>(<span class="string">'#payment-iframe'</span>);
+<span class="keyword">await</span> frame.<span class="function">getByLabel</span>(<span class="string">'Card number'</span>).<span class="function">fill</span>(<span class="string">'4242424242424242'</span>);
+
+<span class="comment">// Popup / New Tab</span>
+<span class="keyword">const</span> popupPromise = page.<span class="function">waitForEvent</span>(<span class="string">'popup'</span>);
+<span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'link'</span>, { <span class="type">name</span>: <span class="string">'Open in new tab'</span> }).<span class="function">click</span>();
+<span class="keyword">const</span> popup = <span class="keyword">await</span> popupPromise;
+<span class="keyword">await</span> popup.<span class="function">waitForLoadState</span>();
+<span class="keyword">await</span> <span class="function">expect</span>(popup).<span class="function">toHaveTitle</span>(<span class="string">'New Page'</span>);
+
+<span class="comment">// Dialog (alert/confirm/prompt)</span>
+page.<span class="function">on</span>(<span class="string">'dialog'</span>, <span class="keyword">async</span> (dialog) => {
+  console.<span class="function">log</span>(dialog.<span class="function">message</span>());
+  <span class="keyword">await</span> dialog.<span class="function">accept</span>(); <span class="comment">// hoặc dialog.dismiss()</span>
+});
+<span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Delete'</span> }).<span class="function">click</span>();</pre>
+                    </div>
+                </div>
+
+                <!-- PARALLEL TESTING -->
+                <div class="content-block fade-in" id="parallel">
+                    <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">⚡</span>
+                        Parallel Testing</h2>
+                    <p>Playwright chạy test <strong>song song theo mặc định</strong>. Mỗi test dùng một browser context
+                        riêng, đảm bảo isolation.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>playwright.config.ts</span></div>
+                        <pre><span class="keyword">export default</span> <span class="function">defineConfig</span>({
+  fullyParallel: <span class="keyword">true</span>,    <span class="comment">// ✅ Song song tối đa</span>
+  workers: <span class="number">4</span>,              <span class="comment">// Số workers (threads)</span>
+  <span class="comment">// workers: '50%',       // Hoặc % CPU cores</span>
+});
+
+<span class="comment">// Tắt parallel cho 1 file cụ thể</span>
+<span class="function">test.describe.configure</span>({ <span class="type">mode</span>: <span class="string">'serial'</span> });</pre>
+                    </div>
+
+                    <div class="tip-box info">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-content">
+                            <strong>Tests phải independent</strong>
+                            <p>Mỗi test không được phụ thuộc vào test khác. Không chia sẻ state, không giả định thứ tự
+                                chạy. Test A pass hay fail không ảnh hưởng test B.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAGGING -->
+                <div class="content-block fade-in" id="tags">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">🏷️</span>
+                        Test Tagging & Filtering</h2>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tagging.ts</span></div>
+                        <pre><span class="comment">// Gắn tag bằng cách thêm vào title</span>
+<span class="function">test</span>(<span class="string">'login test @smoke @auth'</span>, <span class="keyword">async</span> ({ page }) => { <span class="comment">/* ... */</span> });
+<span class="function">test</span>(<span class="string">'complex checkout @regression'</span>, <span class="keyword">async</span> ({ page }) => { <span class="comment">/* ... */</span> });
+
+<span class="comment">// Chạy test theo tag</span>
+<span class="comment">// npx playwright test --grep @smoke</span>
+<span class="comment">// npx playwright test --grep-invert @regression</span>
+
+<span class="comment">// Skip test có điều kiện</span>
+<span class="function">test.skip</span>(browserName === <span class="string">'webkit'</span>, <span class="string">'Feature not supported on Safari'</span>);
+
+<span class="comment">// Chỉ chạy trên 1 browser</span>
+<span class="function">test.skip</span>(({ browserName }) => browserName !== <span class="string">'chromium'</span>);</pre>
+                    </div>
+                </div>
+
+                <div style="text-align:center; padding: 2rem 0;">
+                    <a href="phase3.html" class="btn btn-outline">← Giai đoạn 3</a>
+                    <a href="phase5.html" class="btn btn-primary" style="margin-left:12px">Tiếp: Giai đoạn 5 - CI/CD
+                        →</a>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🎭 Playwright Learning Roadmap &mdash; Giai đoạn 4: Advanced Techniques</p>
+    </footer>
+    <script>
+        // Theme toggle
+        (function () {
+            const saved = localStorage.getItem('pw-theme');
+            if (saved === 'dark') document.body.classList.add('dark-theme');
+        })();
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('pw-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        });
+        window.addEventListener('scroll', () => { const s = document.documentElement.scrollTop; const h = document.documentElement.scrollHeight - document.documentElement.clientHeight; document.getElementById('progressBar').style.width = (s / h * 100) + '%'; });
+        const secs = document.querySelectorAll('.content-block[id]'); const navs = document.querySelectorAll('.sidebar-nav a');
+        window.addEventListener('scroll', () => { let c = ''; secs.forEach(s => { if (window.scrollY >= s.offsetTop - 120) c = s.id; }); navs.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + c)); });
+        const obs = new IntersectionObserver(e => e.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); }), { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+    </script>
+</body>
+
+</html>

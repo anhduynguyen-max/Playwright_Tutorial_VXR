@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giai đoạn 3: Tổ chức Code & Quản lý Dữ liệu - Playwright Roadmap</title>
+    <meta name="description"
+        content="Page Object Model, Test Data Management, Fixtures trong Playwright. Viết code sạch như kỹ sư thực thụ.">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><span>🎭</span> Playwright Roadmap</a>
+        <button class="hamburger" onclick="document.querySelector('.nav-links').classList.toggle('show')">☰</button>
+        <ul class="nav-links">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="phase1.html">GĐ 1: TypeScript</a></li>
+            <li><a href="phase2.html">GĐ 2: Core</a></li>
+            <li><a href="phase3.html" class="active">GĐ 3: POM</a></li>
+            <li><a href="phase4.html">GĐ 4: Nâng cao</a></li>
+            <li><a href="phase5.html">GĐ 5: CI/CD</a></li>
+            <li><button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span
+                        class="icon-sun">🌙</span><span class="icon-moon">☀️</span></button></li>
+        </ul>
+    </nav>
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section class="detail-hero">
+        <div class="container">
+            <div class="breadcrumb"><a href="index.html">🏠 Trang chủ</a> <span>/</span> <span>Giai đoạn 3</span></div>
+            <h1>🏗️ Giai đoạn 3: Tổ chức Code & <span class="gradient-text">Quản lý Dữ liệu</span></h1>
+            <p class="lead">Viết code sạch như một kỹ sư thực thụ. POM giúp bảo trì dễ dàng — nếu nút "Login" đổi tên,
+                bạn chỉ cần sửa 1 chỗ duy nhất thay vì 100 file test.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="detail-layout">
+            <aside class="sidebar">
+                <ul class="sidebar-nav">
+                    <li><a href="#pom-concept">POM là gì?</a></li>
+                    <li><a href="#pom-implement">Triển khai POM</a></li>
+                    <li><a href="#pom-advanced">POM nâng cao</a></li>
+                    <li><a href="#test-data">Test Data Management</a></li>
+                    <li><a href="#data-driven">Data-Driven Testing</a></li>
+                    <li><a href="#fixtures">Fixtures</a></li>
+                    <li><a href="#custom-fixtures">Custom Fixtures</a></li>
+                    <li><a href="#project-structure">Cấu trúc Project</a></li>
+                </ul>
+            </aside>
+
+            <main class="content-area">
+                <!-- POM CONCEPT -->
+                <div class="content-block fade-in" id="pom-concept">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">📋</span>
+                        Page Object Model (POM) là gì?</h2>
+                    <p>POM là design pattern <strong>tách biệt phần "Tìm kiếm element"</strong> (locators + actions)
+                        <strong>ra khỏi phần "Kịch bản test"</strong>. Mỗi trang web tương ứng với một class chứa tất cả
+                        locators và hành động trên trang đó.
+                    </p>
+
+                    <h3>Tại sao cần POM?</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Không có POM ❌</th>
+                                <th>Có POM ✅</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Locators nằm rải rác trong test files</td>
+                                <td>Locators tập trung trong page class</td>
+                            </tr>
+                            <tr>
+                                <td>Sửa 1 locator → sửa hàng chục file</td>
+                                <td>Sửa 1 locator → sửa 1 chỗ duy nhất</td>
+                            </tr>
+                            <tr>
+                                <td>Test file dài, khó đọc</td>
+                                <td>Test file ngắn gọn, dễ hiểu</td>
+                            </tr>
+                            <tr>
+                                <td>Không tái sử dụng được</td>
+                                <td>Actions được tái sử dụng khắp nơi</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- POM IMPLEMENTATION -->
+                <div class="content-block fade-in" id="pom-implement">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🔧</span>
+                        Triển khai POM trong Playwright</h2>
+
+                    <h3>Bước 1: Tạo Page Object</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>pages/LoginPage.ts</span></div>
+                        <pre><span class="keyword">import</span> { <span class="type">Page</span>, <span class="type">Locator</span>, expect } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+
+<span class="keyword">export class</span> <span class="type">LoginPage</span> {
+  <span class="comment">// Khai báo locators</span>
+  <span class="keyword">private readonly</span> emailInput: <span class="type">Locator</span>;
+  <span class="keyword">private readonly</span> passwordInput: <span class="type">Locator</span>;
+  <span class="keyword">private readonly</span> submitButton: <span class="type">Locator</span>;
+  <span class="keyword">private readonly</span> errorMessage: <span class="type">Locator</span>;
+  <span class="keyword">private readonly</span> welcomeText: <span class="type">Locator</span>;
+
+  <span class="keyword">constructor</span>(<span class="keyword">private readonly</span> page: <span class="type">Page</span>) {
+    <span class="comment">// Khởi tạo locators trong constructor</span>
+    <span class="keyword">this</span>.emailInput = page.<span class="function">getByLabel</span>(<span class="string">'Email'</span>);
+    <span class="keyword">this</span>.passwordInput = page.<span class="function">getByLabel</span>(<span class="string">'Password'</span>);
+    <span class="keyword">this</span>.submitButton = page.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Sign in'</span> });
+    <span class="keyword">this</span>.errorMessage = page.<span class="function">locator</span>(<span class="string">'.error-alert'</span>);
+    <span class="keyword">this</span>.welcomeText = page.<span class="function">getByText</span>(<span class="string">'Welcome back'</span>);
+  }
+
+  <span class="comment">// Actions</span>
+  <span class="keyword">async</span> <span class="function">goto</span>() {
+    <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">goto</span>(<span class="string">'/login'</span>);
+  }
+
+  <span class="keyword">async</span> <span class="function">login</span>(email: <span class="type">string</span>, password: <span class="type">string</span>) {
+    <span class="keyword">await</span> <span class="keyword">this</span>.emailInput.<span class="function">fill</span>(email);
+    <span class="keyword">await</span> <span class="keyword">this</span>.passwordInput.<span class="function">fill</span>(password);
+    <span class="keyword">await</span> <span class="keyword">this</span>.submitButton.<span class="function">click</span>();
+  }
+
+  <span class="comment">// Assertions trong Page Object</span>
+  <span class="keyword">async</span> <span class="function">expectLoginSuccess</span>() {
+    <span class="keyword">await</span> <span class="function">expect</span>(<span class="keyword">this</span>.welcomeText).<span class="function">toBeVisible</span>();
+  }
+
+  <span class="keyword">async</span> <span class="function">expectError</span>(message: <span class="type">string</span>) {
+    <span class="keyword">await</span> <span class="function">expect</span>(<span class="keyword">this</span>.errorMessage).<span class="function">toHaveText</span>(message);
+  }
+}</pre>
+                    </div>
+
+                    <h3>Bước 2: Sử dụng trong Test</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tests/login.spec.ts</span></div>
+                        <pre><span class="keyword">import</span> { test } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+<span class="keyword">import</span> { <span class="type">LoginPage</span> } <span class="keyword">from</span> <span class="string">'../pages/LoginPage'</span>;
+
+<span class="function">test.describe</span>(<span class="string">'Login Feature'</span>, () => {
+  <span class="keyword">let</span> loginPage: <span class="type">LoginPage</span>;
+
+  <span class="function">test.beforeEach</span>(<span class="keyword">async</span> ({ page }) => {
+    loginPage = <span class="keyword">new</span> <span class="type">LoginPage</span>(page);
+    <span class="keyword">await</span> loginPage.<span class="function">goto</span>();
+  });
+
+  <span class="function">test</span>(<span class="string">'đăng nhập thành công'</span>, <span class="keyword">async</span> () => {
+    <span class="keyword">await</span> loginPage.<span class="function">login</span>(<span class="string">'user@test.com'</span>, <span class="string">'password123'</span>);
+    <span class="keyword">await</span> loginPage.<span class="function">expectLoginSuccess</span>();
+  });
+
+  <span class="function">test</span>(<span class="string">'hiển thị lỗi khi sai mật khẩu'</span>, <span class="keyword">async</span> () => {
+    <span class="keyword">await</span> loginPage.<span class="function">login</span>(<span class="string">'user@test.com'</span>, <span class="string">'wrong'</span>);
+    <span class="keyword">await</span> loginPage.<span class="function">expectError</span>(<span class="string">'Invalid credentials'</span>);
+  });
+});</pre>
+                    </div>
+
+                    <div class="tip-box info">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-content">
+                            <strong>Nhận xét</strong>
+                            <p>Test file giờ đọc như một <strong>câu chuyện</strong>: "Đi đến trang login → Nhập thông
+                                tin → Mong đợi kết quả". Không cần biết locator cụ thể là gì!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- POM ADVANCED -->
+                <div class="content-block fade-in" id="pom-advanced">
+                    <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">🎯</span> POM
+                        nâng cao — Component Pattern</h2>
+                    <p>Khi ứng dụng phức tạp, bạn nên tạo <strong>Component Objects</strong> cho các phần tái sử dụng
+                        (header, sidebar, modal).</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>components/NavigationBar.ts</span></div>
+                        <pre><span class="keyword">export class</span> <span class="type">NavigationBar</span> {
+  <span class="keyword">constructor</span>(<span class="keyword">private readonly</span> page: <span class="type">Page</span>) {}
+
+  <span class="keyword">async</span> <span class="function">navigateTo</span>(menuItem: <span class="type">string</span>) {
+    <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">getByRole</span>(<span class="string">'navigation'</span>)
+      .<span class="function">getByRole</span>(<span class="string">'link'</span>, { <span class="type">name</span>: menuItem }).<span class="function">click</span>();
+  }
+
+  <span class="keyword">async</span> <span class="function">searchFor</span>(query: <span class="type">string</span>) {
+    <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">getByPlaceholder</span>(<span class="string">'Search...'</span>).<span class="function">fill</span>(query);
+    <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">keyboard</span>.<span class="function">press</span>(<span class="string">'Enter'</span>);
+  }
+
+  <span class="keyword">async</span> <span class="function">logout</span>() {
+    <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Profile'</span> }).<span class="function">click</span>();
+    <span class="keyword">await</span> <span class="keyword">this</span>.page.<span class="function">getByRole</span>(<span class="string">'menuitem'</span>, { <span class="type">name</span>: <span class="string">'Logout'</span> }).<span class="function">click</span>();
+  }
+}
+
+<span class="comment">// Sử dụng trong Page Object khác</span>
+<span class="keyword">export class</span> <span class="type">DashboardPage</span> {
+  <span class="keyword">readonly</span> nav: <span class="type">NavigationBar</span>;
+  
+  <span class="keyword">constructor</span>(page: <span class="type">Page</span>) {
+    <span class="keyword">this</span>.nav = <span class="keyword">new</span> <span class="type">NavigationBar</span>(page);
+  }
+}</pre>
+                    </div>
+                </div>
+
+                <!-- TEST DATA MANAGEMENT -->
+                <div class="content-block fade-in" id="test-data">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">📊</span>
+                        Test Data Management</h2>
+                    <p>Sử dụng file <code>.json</code> hoặc <code>.csv</code> để nạp dữ liệu vào test, giúp chạy
+                        <strong>1 kịch bản với nhiều bộ data khác nhau</strong>.
+                    </p>
+
+                    <h3>Cách 1: JSON file</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>JSON</span><span>data/users.json</span></div>
+                        <pre>{
+  <span class="string">"validUser"</span>: {
+    <span class="string">"email"</span>: <span class="string">"admin@company.com"</span>,
+    <span class="string">"password"</span>: <span class="string">"SecureP@ss123"</span>,
+    <span class="string">"role"</span>: <span class="string">"admin"</span>
+  },
+  <span class="string">"invalidUser"</span>: {
+    <span class="string">"email"</span>: <span class="string">"wrong@email.com"</span>,
+    <span class="string">"password"</span>: <span class="string">"wrongpass"</span>
+  }
+}</pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tests/login-data.spec.ts</span></div>
+                        <pre><span class="keyword">import</span> users <span class="keyword">from</span> <span class="string">'../data/users.json'</span>;
+
+<span class="function">test</span>(<span class="string">'login với valid user'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="keyword">const</span> loginPage = <span class="keyword">new</span> <span class="type">LoginPage</span>(page);
+  <span class="keyword">await</span> loginPage.<span class="function">login</span>(users.validUser.email, users.validUser.password);
+  <span class="keyword">await</span> loginPage.<span class="function">expectLoginSuccess</span>();
+});</pre>
+                    </div>
+
+                    <h3>Cách 2: Environment Variables</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>dotenv</span><span>.env</span></div>
+                        <pre>BASE_URL=https://staging.example.com
+ADMIN_EMAIL=admin@test.com
+ADMIN_PASSWORD=secret123</pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>Sử dụng trong test</span></div>
+                        <pre><span class="comment">// Trong playwright.config.ts</span>
+<span class="keyword">import</span> dotenv <span class="keyword">from</span> <span class="string">'dotenv'</span>;
+dotenv.<span class="function">config</span>();
+
+<span class="keyword">export default</span> <span class="function">defineConfig</span>({
+  use: {
+    baseURL: process.env.BASE_URL,
+  },
+});</pre>
+                    </div>
+
+                    <div class="tip-box warning">
+                        <span class="tip-icon">⚠️</span>
+                        <div class="tip-content">
+                            <strong>Bảo mật</strong>
+                            <p>Không bao giờ commit file <code>.env</code> chứa mật khẩu thật lên Git! Thêm
+                                <code>.env</code> vào <code>.gitignore</code> và dùng <code>.env.example</code> để hướng
+                                dẫn team.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DATA-DRIVEN TESTING -->
+                <div class="content-block fade-in" id="data-driven">
+                    <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">🔁</span>
+                        Data-Driven Testing</h2>
+                    <p>Chạy cùng một kịch bản test với <strong>nhiều bộ dữ liệu khác nhau</strong> — DRY (Don't Repeat
+                        Yourself)!</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tests/data-driven.spec.ts</span></div>
+                        <pre><span class="keyword">const</span> testCases = [
+  { email: <span class="string">'admin@test.com'</span>,  pass: <span class="string">'admin123'</span>,  expected: <span class="string">'Admin Dashboard'</span> },
+  { email: <span class="string">'editor@test.com'</span>, pass: <span class="string">'editor123'</span>, expected: <span class="string">'Editor Panel'</span> },
+  { email: <span class="string">'viewer@test.com'</span>, pass: <span class="string">'viewer123'</span>, expected: <span class="string">'Viewer Home'</span> },
+];
+
+<span class="keyword">for</span> (<span class="keyword">const</span> { email, pass, expected } <span class="keyword">of</span> testCases) {
+  <span class="function">test</span>(<span class="string">`login as ${email} → sees "${expected}"`</span>, <span class="keyword">async</span> ({ page }) => {
+    <span class="keyword">const</span> loginPage = <span class="keyword">new</span> <span class="type">LoginPage</span>(page);
+    <span class="keyword">await</span> loginPage.<span class="function">goto</span>();
+    <span class="keyword">await</span> loginPage.<span class="function">login</span>(email, pass);
+    <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(expected)).<span class="function">toBeVisible</span>();
+  });
+}</pre>
+                    </div>
+                </div>
+
+                <!-- FIXTURES -->
+                <div class="content-block fade-in" id="fixtures">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🧪</span>
+                        Fixtures — Môi trường test sạch sẽ</h2>
+                    <p>Fixtures là cách Playwright cung cấp <strong>các đối tượng sẵn sàng sử dụng</strong> cho mỗi
+                        test. Ví dụ: <code>page</code>, <code>browser</code>, <code>context</code>, <code>request</code>
+                        đều là built-in fixtures.</p>
+
+                    <h3>Built-in Fixtures</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Fixture</th>
+                                <th>Mô tả</th>
+                                <th>Phạm vi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>page</code></td>
+                                <td>Một tab trình duyệt mới, isolated</td>
+                                <td>Mỗi test</td>
+                            </tr>
+                            <tr>
+                                <td><code>context</code></td>
+                                <td>Browser context (cookies, storage riêng)</td>
+                                <td>Mỗi test</td>
+                            </tr>
+                            <tr>
+                                <td><code>browser</code></td>
+                                <td>Instance trình duyệt (chia sẻ giữa tests)</td>
+                                <td>Mỗi worker</td>
+                            </tr>
+                            <tr>
+                                <td><code>request</code></td>
+                                <td>API request context</td>
+                                <td>Mỗi test</td>
+                            </tr>
+                            <tr>
+                                <td><code>browserName</code></td>
+                                <td>Tên trình duyệt hiện tại</td>
+                                <td>Mỗi worker</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- CUSTOM FIXTURES -->
+                <div class="content-block fade-in" id="custom-fixtures">
+                    <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">⚙️</span>
+                        Custom Fixtures</h2>
+                    <p>Tạo fixtures riêng để <strong>tái sử dụng logic khởi tạo</strong> (ví dụ: tạo page objects, setup
+                        data) cho mọi test.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>fixtures/my-test.ts</span></div>
+                        <pre><span class="keyword">import</span> { test <span class="keyword">as</span> base } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
+<span class="keyword">import</span> { <span class="type">LoginPage</span> } <span class="keyword">from</span> <span class="string">'../pages/LoginPage'</span>;
+<span class="keyword">import</span> { <span class="type">DashboardPage</span> } <span class="keyword">from</span> <span class="string">'../pages/DashboardPage'</span>;
+
+<span class="comment">// Định nghĩa type cho fixtures</span>
+<span class="keyword">type</span> <span class="type">MyFixtures</span> = {
+  loginPage: <span class="type">LoginPage</span>;
+  dashboardPage: <span class="type">DashboardPage</span>;
+  authenticatedPage: <span class="type">Page</span>;
+};
+
+<span class="keyword">export const</span> test = base.<span class="function">extend</span>&lt;<span class="type">MyFixtures</span>&gt;({
+  <span class="comment">// Fixture tự động tạo LoginPage</span>
+  loginPage: <span class="keyword">async</span> ({ page }, use) => {
+    <span class="keyword">const</span> loginPage = <span class="keyword">new</span> <span class="type">LoginPage</span>(page);
+    <span class="keyword">await</span> <span class="function">use</span>(loginPage);
+  },
+
+  dashboardPage: <span class="keyword">async</span> ({ page }, use) => {
+    <span class="keyword">await</span> <span class="function">use</span>(<span class="keyword">new</span> <span class="type">DashboardPage</span>(page));
+  },
+
+  <span class="comment">// Fixture đã login sẵn!</span>
+  authenticatedPage: <span class="keyword">async</span> ({ page }, use) => {
+    <span class="keyword">const</span> lp = <span class="keyword">new</span> <span class="type">LoginPage</span>(page);
+    <span class="keyword">await</span> lp.<span class="function">goto</span>();
+    <span class="keyword">await</span> lp.<span class="function">login</span>(<span class="string">'admin@test.com'</span>, <span class="string">'secret'</span>);
+    <span class="keyword">await</span> <span class="function">use</span>(page); <span class="comment">// Trả về page đã login</span>
+  },
+});
+
+<span class="keyword">export</span> { expect } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;</pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>tests/dashboard.spec.ts</span></div>
+                        <pre><span class="comment">// Import test từ custom fixtures thay vì @playwright/test</span>
+<span class="keyword">import</span> { test, expect } <span class="keyword">from</span> <span class="string">'../fixtures/my-test'</span>;
+
+<span class="function">test</span>(<span class="string">'dashboard hiển thị đúng'</span>, <span class="keyword">async</span> ({ authenticatedPage }) => {
+  <span class="comment">// authenticatedPage đã login sẵn rồi! 🎉</span>
+  <span class="keyword">await</span> authenticatedPage.<span class="function">goto</span>(<span class="string">'/dashboard'</span>);
+  <span class="keyword">await</span> <span class="function">expect</span>(authenticatedPage.<span class="function">getByText</span>(<span class="string">'Welcome'</span>)).<span class="function">toBeVisible</span>();
+});</pre>
+                    </div>
+                </div>
+
+                <!-- PROJECT STRUCTURE -->
+                <div class="content-block fade-in" id="project-structure">
+                    <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">📁</span> Cấu
+                        trúc Project chuẩn</h2>
+                    <div class="code-block">
+                        <div class="code-header"><span>File Structure</span><span>recommended</span></div>
+                        <pre>playwright-project/
+├── tests/                    <span class="comment"># Test files (.spec.ts)</span>
+│   ├── auth/
+│   │   ├── login.spec.ts
+│   │   └── register.spec.ts
+│   ├── products/
+│   │   ├── search.spec.ts
+│   │   └── checkout.spec.ts
+│   └── settings/
+│       └── profile.spec.ts
+├── pages/                    <span class="comment"># Page Object Models</span>
+│   ├── LoginPage.ts
+│   ├── DashboardPage.ts
+│   └── ProductPage.ts
+├── components/               <span class="comment"># Reusable components</span>
+│   ├── NavigationBar.ts
+│   └── Modal.ts
+├── fixtures/                 <span class="comment"># Custom fixtures</span>
+│   └── my-test.ts
+├── data/                     <span class="comment"># Test data</span>
+│   ├── users.json
+│   └── products.json
+├── utils/                    <span class="comment"># Helper utilities</span>
+│   └── api-helpers.ts
+├── .env                      <span class="comment"># Environment variables</span>
+├── .env.example              <span class="comment"># Template cho team</span>
+├── playwright.config.ts      <span class="comment"># Config chính</span>
+└── package.json</pre>
+                    </div>
+                </div>
+
+                <div style="text-align:center; padding: 2rem 0;">
+                    <a href="phase2.html" class="btn btn-outline">← Giai đoạn 2</a>
+                    <a href="phase4.html" class="btn btn-primary" style="margin-left:12px">Tiếp: Giai đoạn 4 - Nâng cao
+                        →</a>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🎭 Playwright Learning Roadmap &mdash; Giai đoạn 3: Code Organization</p>
+    </footer>
+    <script>
+        // Theme toggle
+        (function () {
+            const saved = localStorage.getItem('pw-theme');
+            if (saved === 'dark') document.body.classList.add('dark-theme');
+        })();
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem('pw-theme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        });
+        window.addEventListener('scroll', () => { const s = document.documentElement.scrollTop; const h = document.documentElement.scrollHeight - document.documentElement.clientHeight; document.getElementById('progressBar').style.width = (s / h * 100) + '%'; });
+        const secs = document.querySelectorAll('.content-block[id]'); const navs = document.querySelectorAll('.sidebar-nav a');
+        window.addEventListener('scroll', () => { let c = ''; secs.forEach(s => { if (window.scrollY >= s.offsetTop - 120) c = s.id; }); navs.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + c)); });
+        const obs = new IntersectionObserver(e => e.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); }), { threshold: 0.1 });
+        document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+    </script>
+</body>
+
+</html>
