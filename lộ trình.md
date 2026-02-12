@@ -4,11 +4,19 @@ Giai đoạn 1: Xây móng với TypeScript (Tuần 1)
 Kiến thức trọng tâm:
 
 Async/Await & Promises: Đây là linh hồn của Web Automation. Mọi hành động click hay type đều là bất đồng bộ.
-https://www.youtube.com/watch?v=li7FzDHYZpc
+- Video 1 (Xem video này): https://www.youtube.com/watch?v=li7FzDHYZpc
+- Video 2 (Xem video này): https://www.youtube.com/watch?v=7BqtsDDbCos
+- Video 3 (Xem video này): https://www.youtube.com/watch?v=XYVJKnZc0SY
 
 Types & Interfaces: Giúp code của bạn có "gợi ý" (Intellisense), giảm thiểu lỗi typo khi gọi hàm.
-https://www.youtube.com/watch?v=BTBftM7D9v8
+https://www.youtube.com/watch?v=H_lI7C2lBzw
 Arrow Functions & Callbacks: Cách Playwright định nghĩa các test block.
+Modules & Import/Export: Giúp chia nhỏ và tổ chức code chuyên nghiệp.
+- Video: https://www.youtube.com/watch?v=Jqn_wjkSZwo
+Destructuring: Kỹ thuật bóc tách dữ liệu mạnh mẽ trong TypeScript.
+- Video: https://www.youtube.com/watch?v=J8ETe5AN5Us
+Promise (sync async): Nền tảng của lập trình bất đồng bộ.
+- Video: https://www.youtube.com/watch?v=QJmNEqy0zV0
 
 Gemini said
 Trong Playwright, Arrow Functions và Callbacks không chỉ là cú pháp "viết cho ngắn", mà chúng là cấu trúc xương sống để định nghĩa các phạm vi kiểm thử (test scope) và xử lý logic bất đồng bộ.

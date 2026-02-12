@@ -44,11 +44,12 @@
             <aside class="sidebar">
                 <ul class="sidebar-nav">
                     <li><a href="#setup">Cài đặt Playwright</a></li>
-                    <li><a href="#first-test">Test đầu tiên</a></li>
+                    <li><a href="#first-test">Viết kịch bản test</a></li>
                     <li><a href="#locators">Locators thông minh</a></li>
-                    <li><a href="#locator-priority">Ưu tiên Locator</a></li>
-                    <li><a href="#auto-waiting">Auto-waiting</a></li>
-                    <li><a href="#assertions">Assertions</a></li>
+                    <li><a href="#actions">Hành động (Actions)</a></li>
+                    <li><a href="#auto-waiting">Chờ thông minh</a></li>
+                    <li><a href="#assertions">Kiểm tra kết quả</a></li>
+                    <li><a href="#isolation-hooks">Isolation & Hooks</a></li>
                     <li><a href="#trace-viewer">Trace Viewer</a></li>
                     <li><a href="#debugging">Debugging Tips</a></li>
                     <li><a href="#config">playwright.config.ts</a></li>
@@ -60,63 +61,148 @@
                 <div class="content-block fade-in" id="setup">
                     <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">📦</span> Cài
                         đặt Playwright</h2>
+
+                    <p><strong>Playwright Test</strong> là một framework kiểm thử end-to-end cho các ứng dụng web hiện
+                        đại. Nó tích hợp sẵn test runner, assertions, khả năng chạy song song và bộ công cụ hỗ trợ mạnh
+                        mẽ.</p>
+
+                    <div class="tip-box info" style="margin-bottom: 2rem;">
+                        <span class="tip-icon">📚</span>
+                        <div class="tip-content">
+                            <strong>Nội dung chính:</strong>
+                            <ul>
+                                <li>Cách cài đặt Playwright</li>
+                                <li>Cấu trúc project sau khi cài</li>
+                                <li>Chạy thử test đầu tiên & Xem báo cáo HTML</li>
+                                <li>Chế độ UI Mode</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h3>Khởi tạo dự án</h3>
+                    <p>Sử dụng lệnh sau để bắt đầu một dự án mới hoặc thêm Playwright vào dự án có sẵn:</p>
                     <div class="code-block">
-                        <div class="code-header"><span>Terminal</span><span>setup</span></div>
-                        <pre><span class="comment"># Khởi tạo project mới</span>
-npm init playwright@latest
+                        <div class="code-header"><span>Terminal</span><span>npm</span></div>
+                        <pre>npm init playwright@latest</pre>
+                    </div>
 
-<span class="comment"># Hoặc thêm vào project có sẵn</span>
-npm install -D @playwright/test
-npx playwright install
+                    <p>Khi được hỏi, hãy chọn các cấu hình sau:</p>
+                    <ul>
+                        <li><strong>TypeScript</strong> hoặc JavaScript (Khuyến nghị dùng <strong>TypeScript</strong>)
+                        </li>
+                        <li>Tên thư mục chứa tests (Mặc định là <code>tests</code>)</li>
+                        <li>Thêm GitHub Actions workflow (Khuyến nghị chọn Yes để dùng cho CI/CD)</li>
+                        <li>Cài đặt trình duyệt (Install Playwright browsers - Chọn <strong>Yes</strong>)</li>
+                    </ul>
 
-<span class="comment"># Cấu trúc thư mục sau khi cài đặt</span>
-my-project/
-├── tests/               <span class="comment"># Thư mục chứa test files</span>
-│   └── example.spec.ts
-├── playwright.config.ts <span class="comment"># File config chính</span>
-├── package.json
-└── node_modules/</pre>
+                    <h3>Cấu trúc thư mục</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>Folder Structure</span></div>
+                        <pre>playwright.config.ts  <span class="comment"># File cấu hình trung tâm</span>
+package.json
+tests/
+  example.spec.ts     <span class="comment"># File test mẫu</span>
+tests-examples/       <span class="comment"># Các ví dụ nâng cao (có thể xóa)</span></pre>
+                    </div>
+
+                    <h3>Yêu cầu hệ thống</h3>
+                    <ul>
+                        <li><strong>Node.js:</strong> Bản mới nhất 20.x, 22.x hoặc 24.x.</li>
+                        <li><strong>Hệ điều hành:</strong> Windows 11+, Windows Server 2019+, WSL, macOS 14+, hoặc
+                            Ubuntu/Debian mới nhất.</li>
+                        <li>Có thể chạy cục bộ hoặc trên các môi trường CI (GitHub Actions, GitLab, v.v.).</li>
+                    </ul>
+
+                    <h3>Cập nhật Playwright</h3>
+                    <div class="code-block">
+                        <div class="code-header"><span>Terminal</span><span>update</span></div>
+                        <pre><span class="comment"># Cập nhật Playwright lên bản mới nhất</span>
+npm install -D @playwright/test@latest
+<span class="comment"># Tải trình duyệt mới và các dependencies hệ thống</span>
+npx playwright install --with-deps</pre>
                     </div>
                 </div>
 
                 <!-- FIRST TEST -->
                 <div class="content-block fade-in" id="first-test">
-                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🚀</span> Test
-                        đầu tiên</h2>
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🚀</span> Viết
+                        kịch bản test đầu tiên</h2>
+                    <p>Viết test trong Playwright rất đơn giản: bạn thực hiện các <strong>hành động (actions)</strong>
+                        và <strong>kiểm tra (assert)</strong> xem trạng thái có đúng như mong đợi hay không.</p>
+
+                    <p>Playwright tự động chờ các kiểm tra khả năng thực thi (actionability) vượt qua trước khi thực
+                        hiện mỗi hành động. Bạn không cần phải thêm các lệnh đợi thủ công (manual waits). Assertions
+                        được thiết kế để loại bỏ các lỗi "flaky" (lúc chạy được lúc không).</p>
                     <div class="code-block">
-                        <div class="code-header"><span>TypeScript</span><span>tests/login.spec.ts</span></div>
+                        <div class="code-header"><span>TypeScript</span><span>tests/example.spec.ts</span></div>
                         <pre><span class="keyword">import</span> { test, expect } <span class="keyword">from</span> <span class="string">'@playwright/test'</span>;
 
-<span class="function">test</span>(<span class="string">'người dùng có thể đăng nhập thành công'</span>, <span class="keyword">async</span> ({ page }) => {
-  <span class="comment">// 1. Navigate đến trang login</span>
-  <span class="keyword">await</span> page.<span class="function">goto</span>(<span class="string">'https://example.com/login'</span>);
+<span class="function">test</span>(<span class="string">'kiểm tra tiêu đề trang'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="keyword">await</span> page.<span class="name">goto</span>(<span class="string">'https://playwright.dev/'</span>);
 
-  <span class="comment">// 2. Điền thông tin</span>
-  <span class="keyword">await</span> page.<span class="function">getByLabel</span>(<span class="string">'Email'</span>).<span class="function">fill</span>(<span class="string">'user@test.com'</span>);
-  <span class="keyword">await</span> page.<span class="function">getByLabel</span>(<span class="string">'Password'</span>).<span class="function">fill</span>(<span class="string">'secret123'</span>);
+  <span class="comment">// Mong đợi tiêu đề trang "chứa" một chuỗi cụ thể.</span>
+  <span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveTitle</span>(<span class="string">/Playwright/</span>);
+});
 
-  <span class="comment">// 3. Click nút đăng nhập</span>
-  <span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'button'</span>, { <span class="type">name</span>: <span class="string">'Đăng nhập'</span> }).<span class="function">click</span>();
+<span class="function">test</span>(<span class="string">'kiểm tra link Get Started'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="keyword">await</span> page.<span class="name">goto</span>(<span class="string">'https://playwright.dev/'</span>);
 
-  <span class="comment">// 4. Verify kết quả</span>
-  <span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveURL</span>(<span class="string">'/dashboard'</span>);
-  <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'Chào mừng'</span>)).<span class="function">toBeVisible</span>();
+  <span class="comment">// Click vào link "Get started".</span>
+  <span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'link'</span>, { <span class="type">name</span>: <span class="string">'Get started'</span> }).<span class="function">click</span>();
+
+  <span class="comment">// Mong đợi trang có một heading với tên là Installation.</span>
+  <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByRole</span>(<span class="string">'heading'</span>, { <span class="type">name</span>: <span class="string">'Installation'</span> })).<span class="function">toBeVisible</span>();
 });</pre>
+                    </div>
+
+                    <div class="tip-box warning">
+                        <span class="tip-icon">📝</span>
+                        <div class="tip-content">
+                            <strong>Lưu ý cho JavaScript:</strong>
+                            <p>Nếu bạn dùng JavaScript (thay vì TypeScript) trong VS Code, hãy thêm
+                                <code>// @ts-check</code> vào đầu mỗi file test để nhận được gợi ý kiểu và kiểm tra lỗi
+                                tự động.</p>
+                        </div>
                     </div>
                     <div class="code-block">
                         <div class="code-header"><span>Terminal</span><span>chạy test</span></div>
-                        <pre><span class="comment"># Chạy tất cả test</span>
+                        <pre><span class="comment"># Chạy tất cả test (mặc định chạy headless trên 3 trình duyệt)</span>
 npx playwright test
 
-<span class="comment"># Chạy test cụ thể</span>
-npx playwright test login.spec.ts
-
-<span class="comment"># Chạy với UI mode (rất hữu ích cho debugging)</span>
+<span class="comment"># Chạy với UI Mode (Xem trực tiếp các bước, debug timeline)</span>
 npx playwright test --ui
 
-<span class="comment"># Chạy với headed mode (thấy trình duyệt mở)</span>
-npx playwright test --headed</pre>
+<span class="comment"># Xem báo cáo HTML sau khi test xong</span>
+npx playwright show-report</pre>
                     </div>
+
+                    <div class="tip-box info">
+                        <span class="tip-icon">💡</span>
+                        <div class="tip-content">
+                            <strong>Mẹo chạy test nhanh:</strong>
+                            <ul>
+                                <li><strong>Hiện trình duyệt:</strong> Thêm <code>--headed</code></li>
+                                <li><strong>Chạy project cụ thể:</strong> <code>--project=chromium</code></li>
+                                <li><strong>Chạy 1 file:</strong> <code>npx playwright test tests/example.spec.ts</code>
+                                </li>
+                                <li><strong>Chạy 1 test cụ thể (theo tên):</strong> <code>-g "tên test"</code></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h3>Báo cáo HTML (HTML Reports)</h3>
+                    <p>Sau mỗi lần chạy test, Playwright cung cấp một báo cáo HTML cực kỳ chi tiết. Báo cáo này cho phép
+                        bạn lọc theo trình duyệt, trạng thái (pass, fail, skipped) và xem chi tiết lỗi của từng bước.
+                    </p>
+
+                    <h3>Chế độ UI Mode</h3>
+                    <p><code>npx playwright test --ui</code> là cách tốt nhất để phát triển test. Bạn có thể:</p>
+                    <ul>
+                        <li>Xem trực tiếp các bước test đang chạy.</li>
+                        <li>"Time-travel" (quay ngược thời gian) để xem snapshot của trang tại mỗi bước.</li>
+                        <li>Tự động chạy lại test khi lưu file (Watch mode).</li>
+                        <li>Dễ dàng lọc và debug các test case bị lỗi.</li>
+                    </ul>
                 </div>
 
                 <!-- LOCATORS -->
@@ -180,6 +266,78 @@ page.<span class="function">locator</span>(<span class="string">'.btn-primary-x7
                                 source code.</p>
                         </div>
                     </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="content-block fade-in" id="actions">
+                    <h2><span class="icon" style="background:rgba(0,184,148,0.15);color:var(--accent-1)">⚡</span> Hành
+                        động (Actions)</h2>
+                    <p>Thực hiện hành động bắt đầu bằng việc tìm phần tử (Locating elements). Playwright sử dụng
+                        Locators API để tìm phần tử tại bất kỳ thời điểm nào.</p>
+
+                    <p>Playwright sẽ tự động chờ cho đến khi phần tử sẵn sàng thực thi (actionable) trước khi thực hiện
+                        hành động, vì vậy bạn không cần phải đợi nó xuất hiện.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>actions.ts</span></div>
+                        <pre><span class="comment">// Điều hướng</span>
+<span class="keyword">await</span> page.<span class="name">goto</span>(<span class="string">'https://playwright.dev/'</span>);
+
+<span class="comment">// Tương tác cơ bản</span>
+<span class="keyword">await</span> page.<span class="function">getByRole</span>(<span class="string">'link'</span>, { <span class="type">name</span>: <span class="string">'Get started'</span> }).<span class="function">click</span>();
+
+<span class="comment">// Hoặc tách riêng locator (khuyến nghị)</span>
+<span class="keyword">const</span> getStarted = page.<span class="function">getByRole</span>(<span class="string">'link'</span>, { <span class="type">name</span>: <span class="string">'Get started'</span> });
+<span class="keyword">await</span> getStarted.<span class="function">click</span>();</pre>
+                    </div>
+
+                    <h3>Các hành động phổ biến</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Hành động</th>
+                                <th>Mô tả</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>locator.check()</code></td>
+                                <td>Tích vào checkbox hoặc radio button</td>
+                            </tr>
+                            <tr>
+                                <td><code>locator.click()</code></td>
+                                <td>Click vào phần tử</td>
+                            </tr>
+                            <tr>
+                                <td><code>locator.uncheck()</code></td>
+                                <td>Bỏ tích checkbox</td>
+                            </tr>
+                            <tr>
+                                <td><code>locator.hover()</code></td>
+                                <td>Rê chuột qua phần tử</td>
+                            </tr>
+                            <tr>
+                                <td><code>locator.fill()</code></td>
+                                <td>Điền văn bản vào input hoặc form</td>
+                            </tr>
+                            <tr>
+                                <td><code>locator.focus()</code></td>
+                                <td>Focus vào phần tử</td>
+                            </tr>
+                            <tr>
+                                <td><code>locator.press()</code></td>
+                                <td>Nhấn một phím đơn (ví dụ: "Enter")</td>
+                            </tr>
+                            <tr>
+                                <td><code>locator.setInputFiles()</code></td>
+                                <td>Chọn file để upload</td>
+                            </tr>
+                            <tr>
+                                <td><code>locator.selectOption()</code></td>
+                                <td>Chọn option trong dropdown menu</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
 
                 <!-- LOCATOR PRIORITY TABLE -->
@@ -307,9 +465,9 @@ page.<span class="function">locator</span>(<span class="string">'.btn-primary-x7
                 <!-- ASSERTIONS -->
                 <div class="content-block fade-in" id="assertions">
                     <h2><span class="icon" style="background:rgba(253,203,110,0.15);color:var(--accent-5)">✅</span>
-                        Assertions — Kiểm tra kết quả</h2>
-                    <p>Playwright cung cấp <strong>Web-first assertions</strong> với auto-retry. Assertion sẽ tự động
-                        chờ cho đến khi điều kiện đúng (trong timeout).</p>
+                        Kiểm tra kết quả (Assertions)</h2>
+                    <p>Playwright cung cấp <strong>Web-first assertions</strong> với auto-retry. Assertion sẽ tự
+                        động chờ cho đến khi điều kiện đúng (trong timeout).</p>
 
                     <div class="code-block">
                         <div class="code-header"><span>TypeScript</span><span>assertions.ts</span></div>
@@ -321,16 +479,109 @@ page.<span class="function">locator</span>(<span class="string">'.btn-primary-x7
 <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'Welcome'</span>)).<span class="function">toBeVisible</span>();
 <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByRole</span>(<span class="string">'button'</span>)).<span class="function">toBeEnabled</span>();
 <span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'#input'</span>)).<span class="function">toHaveValue</span>(<span class="string">'hello'</span>);
-<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'.items'</span>)).<span class="function">toHaveCount</span>(<span class="number">5</span>);
-<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'.error'</span>)).<span class="function">toHaveText</span>(<span class="string">'Invalid email'</span>);
-<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">locator</span>(<span class="string">'.box'</span>)).<span class="function">toHaveCSS</span>(<span class="string">'color'</span>, <span class="string">'rgb(255, 0, 0)'</span>);
 
 <span class="comment">// NEGATIVE assertions</span>
-<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'Error'</span>)).<span class="function">not</span>.<span class="function">toBeVisible</span>();
+<span class="keyword">await</span> <span class="function">expect</span>(page.<span class="function">getByText</span>(<span class="string">'Error'</span>)).<span class="function">not</span>.<span class="function">toBeVisible</span>();</pre>
+                    </div>
 
-<span class="comment">// SOFT assertions - không dừng test khi fail</span>
-<span class="keyword">await</span> <span class="function">expect</span>.<span class="function">soft</span>(page.<span class="function">getByText</span>(<span class="string">'Title'</span>)).<span class="function">toBeVisible</span>();
-<span class="keyword">await</span> <span class="function">expect</span>.<span class="function">soft</span>(page.<span class="function">getByText</span>(<span class="string">'Subtitle'</span>)).<span class="function">toBeVisible</span>();</pre>
+                    <h3>Các Assertions bất đồng bộ phổ biến</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Khẳng định</th>
+                                <th>Mô tả</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>expect(locator).toBeChecked()</code></td>
+                                <td>Checkbox đã được tích</td>
+                            </tr>
+                            <tr>
+                                <td><code>expect(locator).toBeEnabled()</code></td>
+                                <td>Phần tử có thể tương tác (không bị disable)</td>
+                            </tr>
+                            <tr>
+                                <td><code>expect(locator).toBeVisible()</code></td>
+                                <td>Phần tử hiển thị trên trang</td>
+                            </tr>
+                            <tr>
+                                <td><code>expect(locator).toContainText()</code></td>
+                                <td>Phần tử chứa đoạn văn bản cụ thể</td>
+                            </tr>
+                            <tr>
+                                <td><code>expect(locator).toHaveAttribute()</code></td>
+                                <td>Phần tử có thuộc tính cụ thể</td>
+                            </tr>
+                            <tr>
+                                <td><code>expect(page).toHaveTitle()</code></td>
+                                <td>Trang có tiêu đề khớp yêu cầu</td>
+                            </tr>
+                            <tr>
+                                <td><code>expect(page).toHaveURL()</code></td>
+                                <td>Trang có URL khớp yêu cầu</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="margin-top: 2rem;">Generic Matchers</h3>
+                    <p>Bạn cũng có thể sử dụng các bộ so khớp thông thường như <code>toEqual</code>,
+                        <code>toContain</code>,
+                        <code>toBeTruthy</code>. Lưu ý: các khẳng định này không sử dụng <code>await</code> vì chúng
+                        kiểm
+                        tra giá trị tức thì.
+                    </p>
+                    <div class="code-block" style="margin-top: 1rem;">
+                        <pre><span class="function">expect</span>(success).<span class="function">toBeTruthy</span>();</pre>
+                    </div>
+                </div>
+
+                <!-- ISOLATION & HOOKS -->
+                <div class="content-block fade-in" id="isolation-hooks">
+                    <h2><span class="icon" style="background:rgba(108,92,231,0.15);color:var(--accent-2)">🛡️</span>
+                        Cô lập Test
+                        & Hooks</h2>
+
+                    <h3>Tính cô lập (Test Isolation)</h3>
+                    <p>Playwright Test dựa trên khái niệm <strong>fixtures</strong>. Mỗi test nhận được một môi
+                        trường mới hoàn
+                        toàn thông qua Browser Context (tương đương với một profile trình duyệt mới). Điều này giúp
+                        các test
+                        không bị ảnh hưởng lẫn nhau.</p>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>isolation.ts</span></div>
+                        <pre><span class="function">test</span>(<span class="string">'test 1'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="comment">// "page" thuộc về một BrowserContext riêng biệt</span>
+});
+
+<span class="function">test</span>(<span class="string">'test 2'</span>, <span class="keyword">async</span> ({ page }) => {
+  <span class="comment">// "page" ở đây hoàn toàn sạch sẽ, không liên quan test 1</span>
+});</pre>
+                    </div>
+
+                    <h3 style="margin-top: 2rem;">Sử dụng Test Hooks</h3>
+                    <p>Bạn có thể sử dụng các hook để quản lý vòng đời của test, giúp code gọn gàng hơn:</p>
+                    <ul>
+                        <li><code>test.describe</code>: Gom nhóm các test liên quan.</li>
+                        <li><code>test.beforeEach</code>: Chạy trước mỗi test trong nhóm.</li>
+                        <li><code>test.afterEach</code>: Chạy sau mỗi test trong nhóm.</li>
+                        <li><code>test.beforeAll/afterAll</code>: Chạy một lần duy nhất trước/sau tất cả test trong
+                            một worker.
+                        </li>
+                    </ul>
+
+                    <div class="code-block">
+                        <div class="code-header"><span>TypeScript</span><span>hooks.ts</span></div>
+                        <pre><span class="function">test.describe</span>(<span class="string">'điều hướng'</span>, () => {
+  <span class="function">test.beforeEach</span>(<span class="keyword">async</span> ({ page }) => {
+    <span class="keyword">await</span> page.<span class="name">goto</span>(<span class="string">'https://playwright.dev/'</span>);
+  });
+
+  <span class="function">test</span>(<span class="string">'trang chủ'</span>, <span class="keyword">async</span> ({ page }) => {
+    <span class="keyword">await</span> <span class="function">expect</span>(page).<span class="function">toHaveURL</span>(<span class="string">'https://playwright.dev/'</span>);
+  });
+});</pre>
                     </div>
                 </div>
 
@@ -338,7 +589,8 @@ page.<span class="function">locator</span>(<span class="string">'.btn-primary-x7
                 <div class="content-block fade-in" id="trace-viewer">
                     <h2><span class="icon" style="background:rgba(253,121,168,0.15);color:var(--accent-4)">🔬</span>
                         Trace Viewer — Xem lại mọi thứ</h2>
-                    <p>Trace Viewer là công cụ <strong>siêu mạnh</strong> của Playwright, cho phép bạn xem lại video,
+                    <p>Trace Viewer là công cụ <strong>siêu mạnh</strong> của Playwright, cho phép bạn xem lại
+                        video,
                         screenshot, console log, network và DOM snapshot sau khi test fail.</p>
 
                     <div class="code-block">
@@ -390,7 +642,8 @@ console.<span class="function">log</span>(<span class="string">'Result:'</span>,
                         <span class="tip-icon">💡</span>
                         <div class="tip-content">
                             <strong>UI Mode — Cách debug tốt nhất</strong>
-                            <p>Chạy <code>npx playwright test --ui</code> để mở UI Mode. Bạn có thể chạy từng test, xem
+                            <p>Chạy <code>npx playwright test --ui</code> để mở UI Mode. Bạn có thể chạy từng test,
+                                xem
                                 kết quả real-time, inspect locators và thậm chí time-travel qua từng step!</p>
                         </div>
                     </div>
@@ -400,7 +653,8 @@ console.<span class="function">log</span>(<span class="string">'Result:'</span>,
                 <div class="content-block fade-in" id="config">
                     <h2><span class="icon" style="background:rgba(0,206,201,0.15);color:var(--accent-3)">⚙️</span>
                         playwright.config.ts</h2>
-                    <p>File config chính của project Playwright. Tại đây bạn cấu hình browsers, timeout, reporter, base
+                    <p>File config chính của project Playwright. Tại đây bạn cấu hình browsers, timeout, reporter,
+                        base
                         URL, v.v.</p>
 
                     <div class="code-block">
@@ -433,7 +687,8 @@ console.<span class="function">log</span>(<span class="string">'Result:'</span>,
 
                 <div style="text-align:center; padding: 2rem 0;">
                     <a href="phase1.html" class="btn btn-outline">← Giai đoạn 1</a>
-                    <a href="phase3.html" class="btn btn-primary" style="margin-left:12px">Tiếp: Giai đoạn 3 - POM →</a>
+                    <a href="phase3.html" class="btn btn-primary" style="margin-left:12px">Tiếp: Giai đoạn 3 - POM
+                        →</a>
                 </div>
             </main>
         </div>
